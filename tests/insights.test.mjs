@@ -94,7 +94,7 @@ test('production sitemap exposes overview languages and only available article a
 });
 test('overview metadata indexes clean production URLs, excluding filtered URLs and previews',async()=>{
  for(const environment of ['production','preview']){
-  const meta=load('app/insights/page.tsx',{'next/link':()=>null,'next-intl/server':{getLocale:async()=>'nl'},'../../i18n/public-routing':routing,'../components/PublicHeader':{},'../components/HomeContactFooter':{},'../../lib/insights/model':m,'../../lib/insights/data':{},'../../lib/insights/copy':{insightsCopy:()=>({intro:'Introduction'})},'./Cards':{},'./insights.module.css':{}},environment);
+  const meta=load('app/insights/page.tsx',{'../components/PublicPageData':{},'next/link':()=>null,'next-intl/server':{getLocale:async()=>'nl'},'../../i18n/public-routing':routing,'../components/PublicHeader':{},'../components/HomeContactFooter':{},'../../lib/insights/model':m,'../../lib/insights/data':{},'../../lib/insights/copy':{insightsCopy:()=>({intro:'Introduction'})},'./Cards':{},'./insights.module.css':{}},environment);
   for(const query of [{},{category:'real-estate'},{page:'2'}]){
    const result=await meta.generateMetadata({searchParams:Promise.resolve(query)});
    assert.equal(result.robots.index,environment==='production'&&!Object.keys(query).length);

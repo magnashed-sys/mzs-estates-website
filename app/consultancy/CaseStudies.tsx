@@ -1,3 +1,5 @@
+import Link from 'next/link';
+import {aboutFlorawegArticle} from '../about/floraweg-article';
 import Image from 'next/image';
 import {getLocale} from 'next-intl/server';
 import styles from './CaseStudies.module.css';
@@ -209,7 +211,9 @@ const management: Record<string,string> = {
 "nl":"Vastgoedbeheer en exploitatie","en":"Property management and operations","es":"Gestión y explotación inmobiliaria","de":"Immobilienverwaltung und Bewirtschaftung","fr":"Gestion et exploitation immobilières","it":"Gestione e valorizzazione immobiliare","pt":"Gestão e exploração imobiliária","ru":"Управление и эксплуатация недвижимости","ar":"إدارة وتشغيل العقارات","tr":"Gayrimenkul yönetimi ve işletmesi","lt":"Nekilnojamojo turto valdymas ir eksploatavimas"};
 
 export default async function CaseStudies({sectionNumber = '04', projectIds}: {sectionNumber?: string; projectIds?: readonly string[]}) {
- const locale = (await getLocale()).split('-')[0];
+ const language = await getLocale();
+ const floraweg = aboutFlorawegArticle(language);
+ const locale = language.split('-')[0];
  const c = captions[locale] ?? captions.en;
  const unit = units[locale] ?? units.en;
  const projects = [
@@ -223,9 +227,16 @@ export default async function CaseStudies({sectionNumber = '04', projectIds}: {s
  return <section className={styles.section} id="case-studies" aria-labelledby="case-studies-title">
   <div className={styles.heading}><span aria-hidden="true">{sectionNumber}</span><h2 id="case-studies-title">{({da:'Projekteksempler',uk:'Приклади проєктів',fi:'Hanke-esimerkit',cs:'Případové studie',hu:'Esettanulmányok',bg:'Примери за проекти',sk:'Prípadové štúdie',el:'Μελέτες περιπτώσεων'} as Record<string,string>)[locale] ?? 'Case Studies'}</h2></div>
   <p className={styles.introduction}>{introductions[locale] ?? introductions.en}</p>
-  <div className={styles.grid}>{projects.filter(project => !projectIds || projectIds.includes(project.image)).map(project=><figure className={styles.card} key={project.image}>
+  <div className={styles.grid}>{projects.filter(project => !projectIds || projectIds.includes(project.image)).map(project=><figure className={styles.card} id={project.image} key={project.image}>
    <div className={['amsterdam-85-units', 'ijmuiden-transformatie', 'ibiza-20-units'].includes(project.image) ? `${styles.visual} ${styles.unfiltered}` : styles.visual}><Image src={'/images/case-studies/'+project.image+'.webp'} alt={project.title+' — '+project.location} width={project.width} height={project.height} sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, 33vw" /></div>
-   <figcaption><h3>{project.title}</h3><p>{project.location}</p></figcaption>
+   <figcaption><h3>{project.title}</h3><p>{project.location}</p>
+    {project.image==='amsterdam-85-units' && <><p>{floraweg.summary}</p><Link href={floraweg.href}>{floraweg.title}</Link></>}
+    {project.image==='ibiza-20-units' && ['nl','en','es'].includes(locale) && <p>{({
+      nl:'De vastgoedactiviteiten van MZS op Ibiza omvatten een ontwikkelingsproject van 20 units.',
+      en:'MZS Group’s real estate activities on Ibiza include a 20-unit development project.',
+      es:'La actividad inmobiliaria de MZS Group en Ibiza incluye un proyecto de desarrollo de 20 unidades.',
+    } as Record<string,string>)[locale]}</p>}
+   </figcaption>
   </figure>)}</div>
  </section>;
 }

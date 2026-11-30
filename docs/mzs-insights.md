@@ -12,7 +12,7 @@ Each translation has its own title, summary, body, author, SEO fields and public
 
 The owner has enabled search discovery. `INSIGHTS_DISCOVERABLE` in `lib/insights/model.ts` is true: the 24 localized overview pages and published articles are included in the production sitemap and are eligible for search indexing. Filtered overview URLs and previews remain noindex. Drafts, future publications and archived versions remain private and excluded from the sitemap.
 
-There are still no links from the existing public menus, homepage or footer to Insights. Adding public navigation requires a separate owner request. Article canonical URLs and hreflang include only available published translations; localized overview pages link their equivalent language versions in metadata. Enabling indexing permits search engines to discover content; it does not guarantee inclusion or ranking.
+The public footer links to each localized Insights index. The Amsterdam case study links directly to the corresponding Floraweg article. Article canonical URLs and hreflang include only available published translations; localized overview pages link their equivalent language versions in metadata. Enabling indexing permits search engines to discover content; it does not guarantee inclusion or ranking.
 
 The existing consent-based Google Analytics integration records public article URLs/language and successful introductory-call conversions. The existing public Vercel pageview integration includes article routes. There is no new analytics service or separate reporting dashboard.
 

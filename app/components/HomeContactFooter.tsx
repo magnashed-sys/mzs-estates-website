@@ -1,4 +1,6 @@
 "use client";
+import Link from 'next/link';
+import {localizedPath} from '../../i18n/public-routing';
 import {useLocale} from 'next-intl';
 import LanguageSwitcher from "./LanguageSwitcher";
 import styles from "./HomeContactFooter.module.css";
@@ -63,6 +65,7 @@ export default function HomeContactFooter() {
   return (
     <footer className={styles.footer}>
       <span className={styles.locations}>AMSTERDAM · {spainLabels[locale] ?? "SPAIN"} · {uaeLabels[locale] ?? "UAE"}</span>
+      <Link href={localizedPath('/insights', locale)}>MZS Insights</Link>
       <div className={styles.languages}><LanguageSwitcher inline /></div>
     </footer>
   );

@@ -1,3 +1,4 @@
+import {breadcrumbs, organization, schemaJson, siteOrigin} from '../../../lib/public-schema';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -39,8 +40,10 @@ export default async function ArticlePage({params}:Props){
  const [variants,related]=await Promise.all([translations(a.article_id),isFloraweg?Promise.resolve([]):relatedInsights(a)]),c=insightsCopy(locale);
  const labels={'real-estate':t('real_estate'),'private-capital':t('private_capital'),consultancy:t('consultancy')};
  const languageLinks=Object.fromEntries(locales.flatMap(l=>variants.filter(v=>v.locale===l).map(v=>[v.locale,insightPath(v.locale,v.slug)])));
- const schema={'@context':'https://schema.org','@type':'Article',headline:a.title,description:a.summary,inLanguage:a.locale,
-  datePublished:a.publish_at,dateModified:a.content_updated_on,author:{'@type':a.author==='MZS Group'?'Organization':'Person',name:a.author},publisher:{'@type':'Organization',name:'MZS Group'},mainEntityOfPage:'https://www.mzsgroup.com'+insightPath(locale,a.slug),
+ const path=insightPath(locale,a.slug);
+ const trail=breadcrumbs([{name:organization.name,path:localizedPath('/',locale)},{name:'MZS Insights',path:insightPath(locale)},{name:a.title,path}]);
+ const schema={'@type':'Article','@id':siteOrigin+path+'#article',headline:a.title,description:a.summary,inLanguage:a.locale,
+  datePublished:a.publish_at,dateModified:a.content_updated_on,author:a.author===organization.name?organization:{'@type':'Person',name:a.author},publisher:organization,mainEntityOfPage:'https://www.mzsgroup.com'+insightPath(locale,a.slug),
   ...(insightImage(a.cover_image)?{image:'https://www.mzsgroup.com'+a.cover_image}:{})};
  return <main className={s.page}><div className={s.header}><PublicHeader languageLinks={languageLinks}/></div><div className={s.wrap}>
   <Link className={s.back} href={insightPath(locale)}>← {c.back}</Link>
@@ -59,6 +62,6 @@ export default async function ArticlePage({params}:Props){
   </article>
   {!isFloraweg&&!!related.length&&<section className={s.related}><h2>{c.related}</h2><Cards items={related} labels={labels}/></section>}
  </div>{!isFloraweg&&<div className={s.contact}><IntroCallForm source={a.category} preview={process.env.VERCEL_ENV==='preview'} sectionNumber="" introduction={c.contact}/></div>}<div className={s.footer}><HomeContactFooter/></div>
- <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>
+ <script type="application/ld+json" dangerouslySetInnerHTML={{__html:schemaJson({'@graph':[schema,trail]})}}/>
  </main>;
 }

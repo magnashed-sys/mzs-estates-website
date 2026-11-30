@@ -14,6 +14,16 @@ export function cleanLocation(href: string) {
     return url.origin + url.pathname.replace(/\/$/, '') + (url.pathname === '/' ? '/' : '');
   } catch { return null; }
 }
+const aiReferrers = new Set(['chatgpt.com', 'perplexity.ai', 'copilot.microsoft.com', 'gemini.google.com', 'claude.ai']);
+export function aiReferral(href: string, referrer: string) {
+  if (!cleanLocation(href)) return;
+  if (new URL(href).searchParams.get('utm_source') === 'chatgpt.com') return 'chatgpt.com';
+  try {
+    const url = new URL(referrer);
+    const host = url.hostname.replace(/^www\./, '');
+    if (url.protocol === 'https:' && aiReferrers.has(host)) return host;
+  } catch { /* Direct visits have no referrer. */ }
+}
 export function validMeasurementId(id: string) { return /^G-[A-Z0-9]{6,20}$/.test(id); }
 export function readConsent() {
   try {
