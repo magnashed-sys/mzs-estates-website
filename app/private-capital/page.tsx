@@ -1,3 +1,4 @@
+import PublicPageData from '../components/PublicPageData';
 import CaseStudies from '../consultancy/CaseStudies';
 import ArrowUpRightIcon from "../components/ArrowUpRightIcon";
 import {localizedPath} from "../../i18n/public-routing";
@@ -47,6 +48,7 @@ const focus = [
   const atmosphereEnabled = introCallEnabled;
   return (
     <main className={`${styles.page} ${atmosphereEnabled ? atmosphere.page : ""}`}>
+      <PublicPageData path="/private-capital" />
       <div className={styles.headerWrap}><PublicHeader /></div>
       <section className={`${styles.hero} ${atmosphereEnabled ? atmosphere.hero : ""}`} aria-labelledby="capital-heading">
         {atmosphereEnabled ? <div className={atmosphere.heroImage} aria-hidden="true"><Image src="/images/capital/mediterranean-light.webp" alt="" fill priority sizes="100vw" /><div className={atmosphere.heroShade} /></div> : <div className={styles.capitalImage} aria-hidden="true" />}

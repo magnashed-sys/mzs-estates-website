@@ -1,4 +1,4 @@
-import {analyticsPage, cleanLocation, productionHosts, readConsent, validMeasurementId} from './public';
+import {aiReferral, analyticsPage, cleanLocation, productionHosts, readConsent, validMeasurementId} from './public';
 type Gtag = (...args: unknown[]) => void;
 type AnalyticsWindow = Window & {dataLayer?: unknown[]; gtag?: Gtag};
 let consentGranted = false;
@@ -35,20 +35,22 @@ export function sendPage() {
   if (!location || lastPage === location) return;
   disable(false);
   const w = window as AnalyticsWindow;
+  const source = !configured ? aiReferral(window.location.href, document.referrer) : undefined;
+  const campaign = source ? {campaign_source: source, campaign_medium: 'referral'} : {};
   if (!configured) {
     w.dataLayer = w.dataLayer || [];
     w.gtag = function() { w.dataLayer!.push(arguments); };
     w.gtag('consent', 'default', {analytics_storage:'denied', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
     w.gtag('consent', 'update', {analytics_storage:'granted', ad_storage:'denied', ad_user_data:'denied', ad_personalization:'denied'});
     w.gtag('js', new Date());
-    w.gtag('config', id, {send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false, page_location:location, page_referrer:'', cookie_expires:15552000});
+    w.gtag('config', id, {...campaign, send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false, page_location:location, page_referrer:'', cookie_expires:15552000});
     const script = document.createElement('script');
     script.id = 'mzs-google-tag'; script.async = true; script.src = `https://www.googletagmanager.com/gtag/js?id=${id}`;
     document.head.appendChild(script);
     activeId = id; configured = true;
   }
   const route = analyticsPage(window.location.pathname)!;
-  w.gtag?.('event', 'page_view', {send_to:activeId, page_location:location, page_referrer:lastPage, page_title:`MZS Group | ${route.path}`, language:document.documentElement.lang});
+  w.gtag?.('event', 'page_view', {...campaign, send_to:activeId, page_location:location, page_referrer:lastPage, page_title:`MZS Group | ${route.path}`, language:document.documentElement.lang});
   lastPage = location;
 }
 export function trackLead(kind: 'intro_call' | 'account_request') {

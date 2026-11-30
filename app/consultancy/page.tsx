@@ -1,3 +1,4 @@
+import PublicPageData from '../components/PublicPageData';
 import CaseStudies from './CaseStudies';
 import Image from 'next/image';
 import {getTranslations} from 'next-intl/server';
@@ -15,6 +16,7 @@ export default async function ConsultancyPage() {
   const services = ['legal', 'estate', 'finance'] as const;
   return (
     <main className={styles.page}>
+      <PublicPageData path="/consultancy" />
       <div className={styles.header}><PublicHeader /></div>
       <section className={styles.hero} aria-labelledby="consultancy-title">
         <Image src="/images/consultancy-gateway.png" alt="" fill priority sizes="100vw" className={styles.image} />

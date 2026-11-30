@@ -24,7 +24,7 @@ export default async function Home() {
   preload('/images/home-hero-1536.webp', {as: 'image', media: '(min-width: 701px)', fetchPriority: 'high'});
   return (
     <main className={`mzs-home mzs-home-image mzs-home-refined ${polish.home}`}>
-      <OrganizationData />
+      <OrganizationData description={t('mzs_group_is_an_independent_international')} />
       <PublicHeader />
 
       <section className="mzs-hero" aria-labelledby="home-heading">

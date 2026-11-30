@@ -1,3 +1,4 @@
+import PublicPageData from '../components/PublicPageData';
 import CaseStudies from '../consultancy/CaseStudies';
 import ArrowUpRightIcon from "../components/ArrowUpRightIcon";
 import {localizedPath} from "../../i18n/public-routing";
@@ -46,6 +47,7 @@ const activities = [
   const preview = process.env.VERCEL_ENV === "preview" && process.env.NEXT_PUBLIC_SUPABASE_URL === "https://senonkpxdtlhyhrubicg.supabase.co";
   return (
     <main className={`${styles.page} ${atmosphere.page}`}>
+      <PublicPageData path="/real-estate" />
       <div className={styles.headerWrap}><PublicHeader /></div>
       <section className={`${styles.hero} ${atmosphere.hero}`} aria-labelledby="estates-heading">
         <div className={atmosphere.heroImage} aria-hidden="true"><Image src="/mzs-hero.png" alt="" fill priority sizes="100vw" /><div className={atmosphere.heroShade} /></div>

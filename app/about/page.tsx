@@ -1,3 +1,4 @@
+import PublicPageData from '../components/PublicPageData';
 import {getWorkCopy} from './work-copy';
 import {aboutFlorawegArticle} from './floraweg-article';
 import {aboutMapCaption} from './map-caption';
@@ -27,6 +28,7 @@ export default async function AboutPage() {
   ];
   return (
     <main className={styles.page}>
+      <PublicPageData path="/about" />
       <div className={styles.header}><PublicHeader /></div>
       <section className={styles.intro} aria-labelledby="about-title">
         <p className={styles.eyebrow}>{t('label')} <span aria-hidden="true">/</span> MZS GROUP</p>
