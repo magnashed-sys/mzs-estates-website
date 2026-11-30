@@ -176,6 +176,7 @@ export default async function PrivateProjectPage({ params }: Props) {
 
 
   const { slug } = await params;
+  if (slug === "sa-creu-private-estate") redirect("/private/projects/sa-creu-mountain-estate");
   // Review the La Nucía refinements in Dutch before rolling out to other locales.
   const dutchVillaReview = slug === "villa-la-nucia" && locale === "nl";
   const supabase = await createClient();
@@ -225,7 +226,7 @@ export default async function PrivateProjectPage({ params }: Props) {
     .in("id", offeringIds);
   if (offeringError || !offerings?.length) notFound();
   const visibleOfferings = offerings as Offering[];
-  const estateOffering = slug === "sa-creu-private-estate" && visibleOfferings.find(o => o.offering_type === "investment");
+  const estateOffering = slug === "sa-creu-mountain-estate" && visibleOfferings.find(o => o.offering_type === "investment");
   const estateMedia = estateOffering ? (await supabase.from("offerings").select("content")
     .eq("id", estateOffering.id).single()).data?.content : null;
   const isIJmuiden = ["multi-tenant-building-ijmuiden","multi-unit-building-ijmuiden"].includes(slug);
@@ -340,7 +341,7 @@ export default async function PrivateProjectPage({ params }: Props) {
               <h1>{property.title}</h1><p className={investmentStyles.lead}>{property.subtitle}</p>
               <div className={investmentStyles.actions}>
                 <a className={investmentStyles.goldButton} href="https://vimeo.com/238681647" target="_blank" rel="noopener noreferrer">Watch the estate film</a>
-                {estateMedia.brochure && <a className={investmentStyles.outlineButton} download="Sa-Creu-Private-Estate-EN.pdf" href={`data:application/pdf;base64,${estateMedia.brochure}`}>Download the brochure</a>}
+                {estateMedia.brochure && <a className={investmentStyles.outlineButton} download="Sa-Creu-Mountain-Estate-EN.pdf" href={`data:application/pdf;base64,${estateMedia.brochure}`}>Download the brochure</a>}
               </div>
             </div>
           </section>
@@ -351,7 +352,7 @@ export default async function PrivateProjectPage({ params }: Props) {
           </section>
           <section className={investmentStyles.galleryBlock}>
             <h2>Location on Ibiza</h2>
-            <iframe loading="lazy" title="Sa Creu Private Estate on Ibiza" src="https://maps.google.com/maps?q=38.949574,1.475591&ll=38.99,1.41&z=10&output=embed" style={{width:"100%",height:420,border:0}} />
+            <iframe loading="lazy" title="Sa Creu Mountain Estate on Ibiza" src="https://maps.google.com/maps?q=38.949574,1.475591&ll=38.99,1.41&z=10&output=embed" style={{width:"100%",height:420,border:0}} />
             <div className={investmentStyles.actions}>
               <a className={investmentStyles.outlineButton} href="https://maps.google.com/?q=38.949574,1.475591" target="_blank" rel="noopener noreferrer">Open Google Maps</a>
               <a className={investmentStyles.outlineButton} href="https://www.airbnb.com/rooms/590510306329160910" target="_blank" rel="noopener noreferrer">Villa Monochrome on Airbnb</a>
