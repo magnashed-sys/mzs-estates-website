@@ -8,6 +8,7 @@ import RentalCalendar from "./RentalCalendar";
 import ConfiguredRentalCalendar from "./ConfiguredRentalCalendar";
 import PropertyGallery, { type PropertyPhoto } from "./PropertyGallery";
 import ProjectResources from "./ProjectResources";
+import SaCreuDetails from "./SaCreuDetails";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import VillaSitePlan from "./VillaSitePlan";
 import VillaNeighbourhood from "./VillaNeighbourhood";
@@ -341,7 +342,7 @@ export default async function PrivateProjectPage({ params }: Props) {
               <h1>{property.title}</h1><p className={investmentStyles.lead}>{property.subtitle}</p>
               <div className={investmentStyles.actions}>
                 <a className={investmentStyles.goldButton} href="https://vimeo.com/238681647" target="_blank" rel="noopener noreferrer">Watch the estate film</a>
-                {estateMedia.brochure && <a className={investmentStyles.outlineButton} download="Sa-Creu-Mountain-Estate-EN.pdf" href={`data:application/pdf;base64,${estateMedia.brochure}`}>Download the brochure</a>}
+                {estateMedia.details && <a className={investmentStyles.outlineButton} href="#sa-creu-details">Explore the project</a>}
               </div>
             </div>
           </section>
@@ -350,12 +351,13 @@ export default async function PrivateProjectPage({ params }: Props) {
             {Array.isArray(estateMedia.gallery) && <PropertyGallery photos={estateMedia.gallery} title={property.title} />}
             <p>Film stills from Mountain-View by Adam Johnston Photography.</p>
           </section>
+          <SaCreuDetails content={estateMedia.details} />
           <section className={investmentStyles.galleryBlock}>
             <h2>Location on Ibiza</h2>
             <iframe loading="lazy" title="Sa Creu Mountain Estate on Ibiza" src="https://maps.google.com/maps?q=38.949574,1.475591&ll=38.99,1.41&z=10&output=embed" style={{width:"100%",height:420,border:0}} />
             <div className={investmentStyles.actions}>
               <a className={investmentStyles.outlineButton} href="https://maps.google.com/?q=38.949574,1.475591" target="_blank" rel="noopener noreferrer">Open Google Maps</a>
-              <a className={investmentStyles.outlineButton} href="https://www.airbnb.com/rooms/590510306329160910" target="_blank" rel="noopener noreferrer">Villa Monochrome on Airbnb</a>
+              <a className={investmentStyles.outlineButton} href="https://www.airbnb.com/rooms/590510306329160910" target="_blank" rel="noopener noreferrer">Historical Villa Monochrome listing (reference only)</a>
             </div>
           </section>
         </article>
