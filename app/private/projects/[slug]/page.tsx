@@ -340,11 +340,18 @@ export default async function PrivateProjectPage({ params }: Props) {
             <div className={investmentStyles.heroCopy}>
               <p className={investmentStyles.eyebrow}>Private investment · {property.location}</p>
               <h1>{property.title}</h1><p className={investmentStyles.lead}>{property.subtitle}</p>
-              <div className={investmentStyles.actions}>
-                <a className={investmentStyles.goldButton} href="https://vimeo.com/238681647" target="_blank" rel="noopener noreferrer">Watch the estate film</a>
-                {estateMedia.details && <a className={investmentStyles.outlineButton} href="#sa-creu-details">Explore the project</a>}
-              </div>
+              {estateMedia.details && <div className={investmentStyles.actions}>
+                <a className={investmentStyles.goldButton} href="#sa-creu-details">Explore the project</a>
+              </div>}
             </div>
+          </section>
+          <section className={investmentStyles.galleryBlock} aria-labelledby="sa-creu-film-heading">
+            <h2 id="sa-creu-film-heading">The estate film</h2>
+            <iframe title="Sa Creu Mountain Estate film" loading="lazy"
+              src="https://player.vimeo.com/video/238681647?dnt=1&autoplay=0"
+              allow="fullscreen; picture-in-picture" allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              style={{display:"block", width:"100%", aspectRatio:"16 / 9", border:0, background:"#0b0b0a"}} />
           </section>
           <section className={investmentStyles.galleryBlock}>
             <h2>The estate in pictures</h2>
