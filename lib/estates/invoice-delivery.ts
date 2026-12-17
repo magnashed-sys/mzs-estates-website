@@ -21,10 +21,10 @@ export async function prepareInvoiceDelivery(i:InvoiceDocument,privateIssuer=fal
  const bedrag=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'}).format(Number(i.total));
  const snapshot=i.payload.snapshot;
  const dutchAddress=(value:string)=>String(value||'').replace(/\b(?:The )?Netherlands\b/gi,'Nederland');
- const pdf=await invoicePdf(privateIssuer?{...i,payload:{...i.payload,snapshot:{...snapshot,
+ const pdf=await invoicePdf(privateIssuer?{...i,payload:{...i.payload,snapshot:Object.assign({},snapshot,{
   issuer_address:dutchAddress(snapshot.issuer_address).replace(/\bNH[ \t]*\r?\n[ \t]*Nederland\b/i,'NH, Nederland'),
   tenant_address:dutchAddress(snapshot.tenant_address)
- }}}:i);
+ })}}:i);
  const signature=privateIssuer?String(snapshot.issuer_name):String(snapshot.issuer_name)+'\nMZS Group';
  const worker=createClient(e.NEXT_PUBLIC_SUPABASE_URL!,key,{auth:{persistSession:false,autoRefreshToken:false}});
  return async(id:string,token:string)=>{
