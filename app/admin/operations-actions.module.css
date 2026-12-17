@@ -1,3 +1,15 @@
 .panel{padding:24px;margin:28px 0;border:1px solid #524533;background:#171510;color:#eee8dd}.panel h2{font:400 29px/1.3 Georgia,serif;margin:8px 0}.panel p{color:#b6ac9e;line-height:1.7}.kicker{font-size:10px;letter-spacing:.16em;color:#d5c09a!important}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:22px}.card{padding:18px;display:flex;flex-direction:column;gap:8px;border:1px solid #645238;color:#eee8dd;text-decoration:none}.card strong{font:400 28px/1.2 Georgia,serif;color:#e5c783}.card:hover,.card:focus-visible{border-color:#e5c783;outline-offset:3px}.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}.tabs a{padding:10px 14px;border:1px solid #645238;text-decoration:none;color:#ddc69f}.tabs a[aria-current=page]{background:#30281b;border-color:#e5c783;color:#fff}.urgent{display:inline-block;color:#ffcfad;border:1px solid #9f6948;padding:2px 7px;margin-left:8px}.detail{max-width:440px;overflow-wrap:anywhere;font-size:12px;color:#b6ac9e}.notice{color:#b6ac9e;line-height:1.7}@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.panel{padding:16px}.tabs a{flex-grow:1;text-align:center}}
 
 .refresh button{padding:10px 16px;min-height:44px;background:#26221b;border:1px solid #79684b;color:#eee8dd;cursor:pointer}.refresh button:focus-visible{outline:2px solid #e5c783;outline-offset:3px}
+
+.batchControls{min-width:0;margin:20px 0;padding:0;border:0}
+.batchControls legend{font-weight:600;color:#eee8dd}
+.batchControls>p{margin:8px 0 14px}
+.batchToolbar{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-bottom:12px}
+.batchToolbar label{display:grid;gap:6px;max-width:100%;flex:1 1 270px;color:#e6d8c3}
+.batchToolbar input,.batchToolbar button{box-sizing:border-box;min-height:44px;padding:8px 12px;font:inherit}
+.batchToolbar input{background:#26221b;color:#eee8dd;border:1px solid #79684b}
+.batchToolbar button{background:#ccb38b;color:#15110c;border:1px solid #dbbb8b;font-weight:600;cursor:pointer}
+.batchToolbar button:disabled{opacity:.5;cursor:default}
+.batchCheck{width:24px;height:24px;margin:0;accent-color:#ccb38b;cursor:pointer}
+.batchControls :is(input,button):focus-visible{outline:2px solid #e8cb91;outline-offset:3px}
