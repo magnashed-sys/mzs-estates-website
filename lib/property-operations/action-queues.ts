@@ -25,7 +25,7 @@ export function dossierHref(key:QueueKey,id:string,page=1){
  return `/admin/workspaces/estates/staff?${key==='visits'||key==='corrections'?'visit':'ticket'}=${id}&inbox=${key}&inboxPage=${pageNumber(String(page))}#${key==='visits'||key==='corrections'?'visit':key==='budgets'?'work-orders':'ticket'}`;
 }
 const isVisit=(key:QueueKey)=>key==='visits'||key==='corrections';
-const columns={visits:'id,property_id,work_area_id,profile_id,worked_on,effective_minutes,description',tickets:'id,property_id,responsible_profile_id,scheduled_for,priority,title,created_at',budgets:'id,ticket_id,quotation_reference,scope_of_work,created_at'};
+const columns={visits:'id,property_id,work_area_id,profile_id,worked_on,effective_minutes,description,correction_id',tickets:'id,property_id,responsible_profile_id,scheduled_for,priority,title,created_at',budgets:'id,ticket_id,quotation_reference,scope_of_work,created_at'};
 function query(db:DB,key:QueueKey,today:string,head=false){
  if(!validDate(today))throw Error("Invalid reporting date");
  const table=isVisit(key)?'mzs_ops_current_visits':key==='budgets'?'mzs_ops_current_work_orders':'mzs_ops_current_tickets';
@@ -54,8 +54,8 @@ export async function loadQueueCounts(db:DB,today:string){
   catch{return {...queue,count:null};}
  }));
 }
-type Source={id:string;property_id?:string|null;work_area_id?:string|null;profile_id?:string;responsible_profile_id?:string|null;worked_on?:string;effective_minutes?:number;description?:string;scheduled_for?:string|null;priority?:string;title?:string;ticket_id?:string;quotation_reference?:string;scope_of_work?:string;created_at?:string};
-export type QueueItem={id:string;property:string;person:string;title:string;detail:string;date:string;urgent:boolean;href:string};
+type Source={id:string;property_id?:string|null;work_area_id?:string|null;profile_id?:string;responsible_profile_id?:string|null;worked_on?:string;effective_minutes?:number;description?:string;correction_id?:string|null;scheduled_for?:string|null;priority?:string;title?:string;ticket_id?:string;quotation_reference?:string;scope_of_work?:string;created_at?:string};
+export type QueueItem={id:string;property:string;person:string;title:string;detail:string;date:string;urgent:boolean;href:string;correctionId?:string|null};
 export async function loadQueuePage(db:DB,key:QueueKey,requestedPage:number,today:string){
  let page=pageNumber(String(requestedPage));
  let result=await query(db,key,today).range((page-1)*25,page*25-1);
@@ -97,7 +97,7 @@ export async function loadQueuePage(db:DB,key:QueueKey,requestedPage:number,toda
    title:isVisit(key)?`${row.effective_minutes} minutes`:key==='budgets'?row.quotation_reference??"Work order":row.title??"Maintenance",
    detail:isVisit(key)?row.description??'':key==='budgets'?`${ticket?.title} · ${row.scope_of_work}`:'',
    date:isVisit(key)?row.worked_on??'':key==='budgets'?row.created_at?.slice(0,10)??'':row.scheduled_for??"Not yet scheduled",
-   urgent:row.priority==='urgent',href:dossierHref(key,key==='budgets'?row.ticket_id??'':row.id,page)};
+   urgent:row.priority==='urgent',...(key==='visits'?{correctionId:row.correction_id??null}:{}),href:dossierHref(key,key==='budgets'?row.ticket_id??'':row.id,page)};
  });
  return {items,page,total:result.count,pages:Math.max(1,Math.ceil(result.count/25))};
 }
