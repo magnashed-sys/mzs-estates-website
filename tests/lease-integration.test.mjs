@@ -21,3 +21,13 @@ test('invoice reply-to uses frozen issuer profile and rejects header injection',
  const h=mail();await (await h.api.prepareInvoiceDelivery(updated))('id','token');assert.equal(h.sent[0].replyTo,'billing@example.invalid');
  await assert.rejects(mail().api.prepareInvoiceDelivery({...updated,payload:{...updated.payload,snapshot:{...updated.payload.snapshot,issuer_details:{reply_to:'a@example.invalid\r\nBcc: b@example.invalid'}}}}),/single valid reply-to/);
 });
+
+test('private rent uses only the issuer signature and Dutch PDF address without changing its source',async()=>{
+ const person={...invoice,payload:{...invoice.payload,snapshot:{...invoice.payload.snapshot,issuer_name:'Private issuer',issuer_address:'Straat 1\nNH\nNetherlands',tenant_address:'Netherlands'}}};
+ const h=mail();assert.equal(await (await h.api.prepareInvoiceDelivery(person,true))('id','token'),'captured');
+ assert.match(h.sent[0].text,/Met vriendelijke groet,\nPrivate issuer\n\nDit/);
+ assert.equal(h.sent[0].bcc,'magdy@mzsgroup.eu');
+ assert.equal(person.payload.snapshot.issuer_address,'Straat 1\nNH\nNetherlands');
+ const regular=mail();await (await regular.api.prepareInvoiceDelivery(person))('id','token');
+ assert.match(regular.sent[0].text,/Private issuer\nMZS Group/);
+});
