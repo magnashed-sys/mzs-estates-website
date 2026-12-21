@@ -1,5 +1,6 @@
 import {createClient} from '../../lib/supabase/server';
 import {isPhase3aPreviewIsolated} from '../../lib/security/phase3a-preview-isolation';
+import {canOpenTrader} from './workspaces/crypto-trader/access';
 import AdminHeaderControls from './AdminHeaderControls';
 
 /** Navigation visibility only. Every page retains its own access checks. */
@@ -16,5 +17,6 @@ export default async function AdminHeader() {
     const {data, error: scopeError} = await db.rpc('mzs_has_department_scope', {p_department: 'capital'});
     if (scopeError || data !== true) return null;
   }
-  return <AdminHeaderControls groupAdmin={groupAdmin}/>;
+  const trader = groupAdmin && await canOpenTrader(db, user.id);
+  return <AdminHeaderControls groupAdmin={groupAdmin} trader={trader}/>;
 }

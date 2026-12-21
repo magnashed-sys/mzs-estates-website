@@ -17,6 +17,7 @@ const items=[
 ];
 export function activeWorkspace(path:string,queue:string|null=null){
  const matches=(prefix:string)=>path===prefix||path.startsWith(prefix+"/");
+ if(matches("/admin/workspaces/crypto-trader"))return "Crypto Trader";
  if(matches("/admin/workspaces/estates/operations"))return "Staff";
  if(["/admin/workspaces/staff","/admin/workspaces/estates/staff","/admin/workspaces/estates/time-report","/admin/workspaces/estates/weekly","/admin/workspaces/estates/zorgbalans"].some(matches)|| (matches("/admin/workspaces/estates/actions")&&["visits","corrections"].includes(queue??"")))return "Staff";
  if(["/admin/workspaces/accountancy","/admin/workspaces/estates/expenses","/admin/workspaces/estates/reports","/admin/workspaces/estates/history"].some(matches))return "Accountancy";
@@ -27,14 +28,15 @@ export function activeWorkspace(path:string,queue:string|null=null){
  if(["/admin/system","/admin/property-operations-pilot"].some(matches))return "System";
  return "Cockpit";
 }
-function Navigation({disabled=false}:{disabled?:boolean}){
+function Navigation({disabled=false,trader=false}:{disabled?:boolean;trader?:boolean}){
  const {t:adminT,locale:adminLocale}=useAdminI18n();
 
  const active=activeWorkspace(usePathname(),useSearchParams().get("queue"));
- return <nav className={styles.nav} aria-label={adminT("Administration workspaces")}>{items.map(item=>
-  <Link key={item.href} href={item.href} onClick={event=>{if(disabled)event.preventDefault()}} aria-disabled={disabled} aria-current={active===item.label?"page":undefined}>{adminT(item.label)}</Link>)}</nav>;
+ const menu=trader?items.flatMap(item=>item.label==="Capital"?[item,{href:"/admin/workspaces/crypto-trader",label:"Crypto Trader"}]:[item]):items;
+ return <nav className={styles.nav} aria-label={adminT("Administration workspaces")}>{menu.map(item=>
+  <Link key={item.href} href={item.href} onClick={event=>{if(disabled)event.preventDefault()}} aria-disabled={disabled} aria-current={active===item.label?"page":undefined}>{item.label==="Crypto Trader"?item.label:adminT(item.label)}</Link>)}</nav>;
 }
 
-export default function WorkspaceNavigation({disabled=false}:{disabled?:boolean}){
+export default function WorkspaceNavigation({disabled=false,trader=false}:{disabled?:boolean;trader?:boolean}){
  const {t:adminT,locale:adminLocale}=useAdminI18n();
-return <Suspense fallback={<nav className={styles.nav} aria-label={adminT("Administration workspaces")} aria-busy="true">{adminT("Loading navigation…")}</nav>}><Navigation disabled={disabled}/></Suspense>;}
+return <Suspense fallback={<nav className={styles.nav} aria-label={adminT("Administration workspaces")} aria-busy="true">{adminT("Loading navigation…")}</nav>}><Navigation trader={trader} disabled={disabled}/></Suspense>;}
