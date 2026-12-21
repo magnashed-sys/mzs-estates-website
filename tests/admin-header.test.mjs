@@ -7,11 +7,12 @@ import ts from 'typescript';
 import {adminI18nFixture} from './helpers/admin-i18n.mjs';
 const require=createRequire(import.meta.url),React=require('react'),{renderToStaticMarkup}=require('react-dom/server');
 function compile(file,mocks){const exports={};vm.runInNewContext(ts.transpileModule(readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText,{exports,require:n=>n in mocks?mocks[n]:n.endsWith('.css')?{default:{}}:require(n)});return exports;}
-function server({isolated=true,user={id:'admin'},profile={role:'admin',is_active:true},scope=false,error=null}={}){
+function server({trader=false,isolated=true,user={id:'admin'},profile={role:'admin',is_active:true},scope=false,error=null}={}){
  let calls=0;
  const Header=compile('app/admin/AdminHeader.tsx',{
   '../../lib/security/phase3a-preview-isolation':{isPhase3aPreviewIsolated:()=>isolated},
   '../../lib/supabase/server':{createClient:async()=>{calls++;return {auth:{getUser:async()=>({data:{user},error:null})},from:()=>({select:()=>({eq:()=>({single:async()=>({data:profile,error})})})}),rpc:async()=>({data:scope,error:null})};}},
+  './workspaces/crypto-trader/access':{canOpenTrader:async()=>trader},
   './AdminHeaderControls':{default:'test-header'},
  }).default;
  return {Header,calls:()=>calls};
@@ -44,4 +45,20 @@ test('shared header keeps one language picker and appropriate module navigation 
    assert.ok(html.includes(language==='es'?'Cerrar sesión':'Sign out'));
   }
  }
+});
+
+test('only an authorised personal admin receives the trader shortcut',async()=>{
+ assert.equal((await server().Header()).props.trader,false);
+ assert.equal((await server({trader:true}).Header()).props.trader,true);
+ assert.equal((await server({trader:true,profile:{role:'client',is_active:true},scope:true}).Header()).props.trader,false);
+});
+test('private workspace checks the active user and fails closed on missing rows and errors',async()=>{
+ const {canOpenTrader}=compile('app/admin/workspaces/crypto-trader/access.ts',{'server-only':{}});
+ for(const result of [{data:null},{data:{name:'index.html'},error:{}},{data:{name:'index.html'}}]){
+  const filters=[];
+  const db={from(name){assert.equal(name,'mzs_trader_files');return this},select(){return this},eq(k,v){filters.push([k,v]);return this},maybeSingle(){return result}};
+  assert.equal(await canOpenTrader(db,'personal'),Boolean(result.data&&!result.error));
+  assert.deepEqual(filters,[['owner_id','personal'],['name','index.html']]);
+ }
+ assert.equal(await canOpenTrader({from(){throw Error('offline')}},'personal'),false);
 });
