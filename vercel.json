@@ -29,6 +29,10 @@
     {
       "path": "/api/owner-reports/dispatch",
       "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/trader/hour",
+      "schedule": "3 * * * *"
     }
   ]
 }
