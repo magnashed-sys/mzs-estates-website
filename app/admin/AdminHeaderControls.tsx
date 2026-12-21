@@ -10,7 +10,7 @@ import {useAdminNavigation} from './AdminNavigationGuard';
 import WorkspaceNavigation from './workspaces/WorkspaceNavigation';
 import s from './AdminHeader.module.css';
 
-export default function AdminHeaderControls({groupAdmin}: {groupAdmin: boolean}) {
+export default function AdminHeaderControls({groupAdmin, trader=false}: {groupAdmin: boolean; trader?: boolean}) {
   const {t} = useAdminI18n();
   const {canNavigate} = useAdminNavigation();
   const [signingOut, setSigningOut] = useState(false);
@@ -54,7 +54,7 @@ export default function AdminHeaderControls({groupAdmin}: {groupAdmin: boolean})
       </div>
       {groupAdmin && <div className={s.modules}><AdminDirectory/></div>}
       <div className={s.navigation}>
-        {groupAdmin ? <WorkspaceNavigation disabled={signingOut}/> : <nav aria-label={t('Administration workspaces')} className={s.capitalNav}>
+        {groupAdmin ? <WorkspaceNavigation trader={trader} disabled={signingOut}/> : <nav aria-label={t('Administration workspaces')} className={s.capitalNav}>
           <Link href="/admin/group/capital">{t('Capital')}</Link>
           <Link href="/admin/capital-requests">{t('Capital requests')}</Link>
         </nav>}
