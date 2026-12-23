@@ -95,6 +95,7 @@ export default function PropertyGallery({ photos, title }: Props) {
           >
             <Image
               src={photo.src}
+              unoptimized={photo.src.startsWith("/api/botafoc-photo/")}
               alt={photo.alt}
               fill
               sizes={index === 0 ? "(max-width: 720px) 100vw, 58vw" : "(max-width: 720px) 50vw, 22vw"}
@@ -140,6 +141,7 @@ export default function PropertyGallery({ photos, title }: Props) {
             <Image
               key={activePhoto.src}
               src={activePhoto.src}
+              unoptimized={activePhoto.src.startsWith("/api/botafoc-photo/")}
               alt={activePhoto.alt}
               fill
               sizes="100vw"
