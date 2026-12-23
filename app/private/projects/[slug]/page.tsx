@@ -89,13 +89,21 @@ export default async function PrivateProjectPage({ params }: Props) {
     ...villaPhotos.filter((photo) => !villaHighlights.some((id) => photo.src.endsWith(`/${id}.webp`))),
   ];
 
+  const marinaPhoto = (key: string) => `/api/botafoc-photo/${key}`;
   const marinaGallery: PropertyPhoto[] = [
+    { src: marinaPhoto("dining"), alt: t("p309"), caption: t("p310") },
+    { src: marinaPhoto("kitchen"), alt: t("p313"), caption: t("p314") },
+    { src: marinaPhoto("terrace-view"), alt: t("p317"), caption: t("p318") },
+    { src: marinaPhoto("bedroom-grey"), alt: t("p319"), caption: t("p320") },
     { src: `${marinaBase}/residence-pool.webp`, alt: t("p307"), caption: t("p308") },
-    { src: `${marinaBase}/terrace-pool-view.webp`, alt: t("p311"), caption: t("p312") },
-    { src: `${marinaBase}/hero-living-kitchen.webp`, alt: t("p313"), caption: t("p314") },
+    { src: marinaPhoto("living-hero"), alt: t("p309"), caption: t("p310") },
+    { src: marinaPhoto("living-kitchen"), alt: t("p313"), caption: t("p314") },
+    { src: marinaPhoto("terrace-lounge"), alt: t("p317"), caption: t("p318") },
+    { src: marinaPhoto("bedroom-white"), alt: t("p319"), caption: t("p320") },
+    { src: marinaPhoto("bedroom-third"), alt: t("p319"), caption: t("p320") },
+    { src: marinaPhoto("bathroom-bath"), alt: t("p325"), caption: t("p326") },
+    { src: marinaPhoto("bathroom-shower"), alt: t("p323"), caption: t("p324") },
     { src: `${marinaBase}/building-exterior.webp`, alt: t("p315"), caption: t("p316") },
-    { src: `${marinaBase}/bedroom-one.webp`, alt: t("p319"), caption: t("p320") },
-    { src: `${marinaBase}/bedroom-view.webp`, alt: t("p321"), caption: t("p322") },
     { src: `${marinaBase}/residence-gym.webp`, alt: t("p327"), caption: t("p328") },
     { src: `${marinaBase}/underground-parking.webp`, alt: t("p329"), caption: t("p330") },
     { src: `${marinaBase}/building-entrance.webp`, alt: t("p331"), caption: t("p332") },
@@ -141,8 +149,8 @@ export default async function PrivateProjectPage({ params }: Props) {
       destination: t("p360"),
       title: privateT("marinaApartmentTitle"),
       introduction: t("p362"),
-      hero: `${marinaBase}/hero-living-kitchen.webp`,
-      heroAlt: t("p363"),
+      hero: marinaPhoto("living-hero"),
+      heroAlt: t("p309"),
       facts: [
         { number: t("marinaBedroomsCount"), label: t("p338") },
         { number: t("marinaBathroomsCount"), label: t("p339") },
@@ -378,7 +386,7 @@ export default async function PrivateProjectPage({ params }: Props) {
         <>
           <section className={styles.hero} aria-label={t("introduction", {title: presentation.title})}>
             <div className={styles.heroImage}>
-              <Image src={presentation.hero} alt={presentation.heroAlt} fill priority sizes="100vw" className={styles.heroPhoto} />
+              <Image src={presentation.hero} alt={presentation.heroAlt} unoptimized={presentation.hero.startsWith("/api/botafoc-photo/")} fill priority sizes="100vw" className={styles.heroPhoto} />
             </div>
             <div className={styles.heroShade} aria-hidden="true" />
             <div className={styles.heroContent}>
@@ -444,30 +452,6 @@ export default async function PrivateProjectPage({ params }: Props) {
                   height={1312}
                   sizes="(max-width: 900px) 100vw, 900px"
                 />
-              </a>
-            </section>
-          )}
-
-          {slug === "marina-botafoch-apartment" && (
-            <section id="apartment-video" className={styles.marinaVideoSection} aria-labelledby="marina-apartment-video-heading">
-              <div className={styles.marinaVideoIntro}>
-                <p className={styles.kicker}>{t("marinaVideoKicker")}</p>
-                <h2 id="marina-apartment-video-heading">{t("marinaVideoHeading")}</h2>
-              </div>
-              <div className={styles.marinaVideoPlayer}>
-                <iframe
-                  src="https://www.youtube-nocookie.com/embed/OhuBsCxEDYA?rel=0"
-                  title={t("marinaVideoHeading")}
-                  loading="lazy"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                />
-              </div>
-              <a className={styles.marinaVideoLink}
-                 href="https://youtu.be/OhuBsCxEDYA"
-                 target="_blank" rel="noopener noreferrer">
-                YouTube <span aria-hidden="true">↗</span>
               </a>
             </section>
           )}
