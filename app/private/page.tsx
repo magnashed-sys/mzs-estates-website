@@ -51,13 +51,17 @@ function categoryFor(type: string): Category | null {
 // A database hero_image_url can override the fallback for future updates.
 const fallbackImages: Record<string, string> = {
   "villa-la-nucia": "/properties/villa-la-nucia/pool-mountain-view.webp",
-  "marina-botafoch-apartment": "/properties/marina-botafoch-apartment/hero-living-kitchen.webp",
   "amsterdam-floraweg": "/properties/amsterdam-floraweg/hero-park-view.webp",
   "villa-can-juan-ibiza": "/properties/villa-can-juan-ibiza/vision-09.webp",
   "villa-des-coloms-ibiza": "/properties/villa-des-coloms-ibiza/vision-12.webp",
 };
 
 function imageFor(project: Opportunity): string | null {
+  // Use the same private dining/terrace photo as the rental presentation.
+  // The endpoint requires an active member with the project and rental offering grants.
+  if (project.slug === "marina-botafoch-apartment" && project.offerings.some(offering => offering.offering_type === "rental")) {
+    return "/api/botafoc-photo/dining";
+  }
   const cover = project.offerings.find(offering => offering.card_jpeg)?.card_jpeg;
   if (cover) return `data:image/jpeg;base64,${cover}`;
   // The overview only accepts site-local property assets as image sources.
@@ -423,6 +427,7 @@ const categories: { id: Category; title: string; description?: string; shortTitl
                             <Link href={href} className={styles.propertyPicture} aria-label={t("explore_named", {title: displayTitle})}>
                               <Image
                                 src={picture}
+                                unoptimized={picture === "/api/botafoc-photo/dining"}
                                 alt={displayTitle}
                                 fill
                                 sizes="(max-width: 720px) 100vw, (max-width: 1050px) 50vw, 560px"
