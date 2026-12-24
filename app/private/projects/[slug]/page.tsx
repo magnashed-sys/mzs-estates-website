@@ -22,7 +22,38 @@ import VillaDesColomsInvestment from "./VillaDesColomsInvestment";
 import AmsterdamFlorawegInvestment from "./AmsterdamFlorawegInvestment";
 import { isPhase3aPreviewIsolated } from "../../../../lib/security/phase3a-preview-isolation";
 
+import { memberLocale, type Locale } from "../../../../i18n/public-routing";
+
 export const dynamic = "force-dynamic";
+
+// Marina-specific captions, kept separate from shared project translations.
+const marinaPhotoCaptions: Record<Locale, readonly [string, string, string, string]> = {
+  en: ["Living room and dining area", "Living room, kitchen and dining area", "Bathroom 1", "Bathroom 2"],
+  nl: ["Woonkamer en eetgedeelte", "Woonkamer, keuken en eetgedeelte", "Badkamer 1", "Badkamer 2"],
+  de: ["Wohnzimmer und Essbereich", "Wohnzimmer, Küche und Essbereich", "Badezimmer 1", "Badezimmer 2"],
+  fr: ["Salon et espace repas", "Salon, cuisine et espace repas", "Salle de bains 1", "Salle de bains 2"],
+  es: ["Salón y comedor", "Salón, cocina y comedor", "Baño 1", "Baño 2"],
+  it: ["Soggiorno e zona pranzo", "Soggiorno, cucina e zona pranzo", "Bagno 1", "Bagno 2"],
+  da: ["Stue og spiseområde", "Stue, køkken og spiseområde", "Badeværelse 1", "Badeværelse 2"],
+  nb: ["Stue og spiseplass", "Stue, kjøkken og spiseplass", "Bad 1", "Bad 2"],
+  sv: ["Vardagsrum och matplats", "Vardagsrum, kök och matplats", "Badrum 1", "Badrum 2"],
+  fi: ["Olohuone ja ruokailutila", "Olohuone, keittiö ja ruokailutila", "Kylpyhuone 1", "Kylpyhuone 2"],
+  cs: ["Obývací pokoj a jídelní část", "Obývací pokoj, kuchyně a jídelní část", "Koupelna 1", "Koupelna 2"],
+  sk: ["Obývacia izba a jedálenská časť", "Obývacia izba, kuchyňa a jedálenská časť", "Kúpeľňa 1", "Kúpeľňa 2"],
+  pl: ["Salon i jadalnia", "Salon, kuchnia i jadalnia", "Łazienka 1", "Łazienka 2"],
+  hu: ["Nappali és étkező", "Nappali, konyha és étkező", "1. fürdőszoba", "2. fürdőszoba"],
+  lt: ["Svetainė ir valgomojo zona", "Svetainė, virtuvė ir valgomojo zona", "Vonios kambarys 1", "Vonios kambarys 2"],
+  uk: ["Вітальня та обідня зона", "Вітальня, кухня та обідня зона", "Ванна кімната 1", "Ванна кімната 2"],
+  ro: ["Living și zonă de luat masa", "Living, bucătărie și zonă de luat masa", "Baie 1", "Baie 2"],
+  bg: ["Дневна и трапезария", "Дневна, кухня и трапезария", "Баня 1", "Баня 2"],
+  el: ["Καθιστικό και τραπεζαρία", "Καθιστικό, κουζίνα και τραπεζαρία", "Μπάνιο 1", "Μπάνιο 2"],
+  ru: ["Гостиная и обеденная зона", "Гостиная, кухня и обеденная зона", "Ванная комната 1", "Ванная комната 2"],
+  tr: ["Oturma odası ve yemek alanı", "Oturma odası, mutfak ve yemek alanı", "Banyo 1", "Banyo 2"],
+  "zh-CN": ["客厅和用餐区", "客厅、厨房和用餐区", "浴室 1", "浴室 2"],
+  ar: ["غرفة المعيشة ومنطقة تناول الطعام", "غرفة المعيشة والمطبخ ومنطقة تناول الطعام", "الحمام 1", "الحمام 2"],
+  "pt-BR": ["Sala de estar e área de jantar", "Sala de estar, cozinha e área de jantar", "Banheiro 1", "Banheiro 2"],
+};
+
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -90,19 +121,20 @@ export default async function PrivateProjectPage({ params }: Props) {
   ];
 
   const marinaPhoto = (key: string) => `/api/botafoc-photo/${key}`;
+  const [livingDining, livingKitchenDining, bathroomOne, bathroomTwo] = marinaPhotoCaptions[memberLocale(locale)];
   const marinaGallery: PropertyPhoto[] = [
-    { src: marinaPhoto("dining"), alt: t("p309"), caption: t("p310") },
+    { src: marinaPhoto("dining"), alt: livingDining, caption: livingDining },
     { src: marinaPhoto("kitchen"), alt: t("p313"), caption: t("p314") },
     { src: marinaPhoto("terrace-view"), alt: t("p317"), caption: t("p318") },
     { src: marinaPhoto("bedroom-grey"), alt: t("p319"), caption: t("p320") },
     { src: `${marinaBase}/residence-pool.webp`, alt: t("p307"), caption: t("p308") },
-    { src: marinaPhoto("living-hero"), alt: t("p309"), caption: t("p310") },
-    { src: marinaPhoto("living-kitchen"), alt: t("p313"), caption: t("p314") },
+    { src: marinaPhoto("living-hero"), alt: livingDining, caption: livingDining },
+    { src: marinaPhoto("living-kitchen"), alt: livingKitchenDining, caption: livingKitchenDining },
     { src: marinaPhoto("terrace-lounge"), alt: t("p317"), caption: t("p318") },
     { src: marinaPhoto("bedroom-white"), alt: t("p319"), caption: t("p320") },
     { src: marinaPhoto("bedroom-third"), alt: t("p319"), caption: t("p320") },
-    { src: marinaPhoto("bathroom-bath"), alt: t("p325"), caption: t("p326") },
-    { src: marinaPhoto("bathroom-shower"), alt: t("p323"), caption: t("p324") },
+    { src: marinaPhoto("bathroom-bath"), alt: bathroomOne, caption: bathroomOne },
+    { src: marinaPhoto("bathroom-shower"), alt: bathroomTwo, caption: bathroomTwo },
     { src: `${marinaBase}/building-exterior.webp`, alt: t("p315"), caption: t("p316") },
     { src: `${marinaBase}/residence-gym.webp`, alt: t("p327"), caption: t("p328") },
     { src: `${marinaBase}/underground-parking.webp`, alt: t("p329"), caption: t("p330") },
