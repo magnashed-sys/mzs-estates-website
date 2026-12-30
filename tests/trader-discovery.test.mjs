@@ -65,3 +65,28 @@ test('Absent FX, missing sells and conflicting data remain unpriced, not losses'
  assert.ok(missing.recent[0].direct.every(r=>r.net===null));
  assert.equal(discover(missing,data(24,2)).exits[24].unknown,1);
 });
+test('In-hour retry recovers only failed groups, then expires unfilled observations without late pricing',()=>{
+ const first=data(1,2);
+ const failed=discover(null,{...first,follow:{},pools:[]});
+ assert.equal(failed.totals.missed,1);
+ const recovered=discover(failed,first);
+ assert.equal(recovered.totals.missed,0);
+ assert.equal(recovered.totals.confirmed,1);
+ assert.equal(recovered.preview.length,1);
+ const day=data(24,4);
+ const delayed=discover(recovered,{...day,follow:{}});
+ assert.equal(delayed.waiting.length,1);
+ assert.equal(delayed.exits[24].due,0);
+ const complete=discover(delayed,day);
+ assert.equal(complete.waiting.length,0);
+ assert.equal(complete.exits[24].sizes[0].wins,1);
+ assert.equal(discover(complete,day).exits[24].due,1);
+ const lost=discover(delayed,data(25,10));
+ assert.equal(lost.exits[24].unknown,1);
+ assert.equal(lost.exits[24].due,1);
+ assert.equal(lost.waiting.length,0);
+ const week=discover(complete,{...data(168,4),follow:{}});
+ assert.equal(week.active.length,0);
+ assert.equal(week.waiting.length,1);
+ assert.equal(discover(week,data(168,4)).exits[168].sizes[0].wins,1);
+});
