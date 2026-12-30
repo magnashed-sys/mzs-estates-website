@@ -2,7 +2,7 @@
 import {useAdminI18n} from '../../../lib/admin/i18n';
 
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "../../../lib/supabase/client";
@@ -49,7 +49,7 @@ export default function ProjectAccessPage() {
       const supabase = createClient();
       const { data: auth, error: authError } = await supabase.auth.getUser();
       if (!current()) return;
-      if (authError || !auth.user) { router.replace("/login"); return; }
+      if (authError || !auth.user) { router.replace("/login?role=admin"); return; }
       const { data: profile, error: profileError } = await supabase.from("profiles").select("role,is_active").eq("id", auth.user.id).single();
       if (!current()) return;
       if (profileError || profile?.role !== "admin" || profile.is_active !== true) { setState("denied"); return; }
@@ -88,7 +88,6 @@ export default function ProjectAccessPage() {
 
   function canLeave() { return !saving && (!dirty || window.confirm(adminT("Discard the unsaved access selection?"))); }
   useAdminNavigationGuard(canLeave);
-  function guardLink(event: MouseEvent<HTMLAnchorElement>) { if (!canLeave()) event.preventDefault(); }
   function choose(user: string, project: string) {
     if (!data || !canLeave()) return;
     setSelectedUser(user); setSelectedProject(project); setSelected(grantedIds(data, user, project)); setNotice("");
@@ -160,14 +159,14 @@ export default function ProjectAccessPage() {
 
   if (state !== "ready" || !data) return <main className="admin-page"><div className="admin-message"><h1>{state === "denied" ? adminT("Access restricted.") : state === "error" ? adminT("Unable to load.") : adminT("Preparing permissions.")}</h1><p role={state === "error" ? "alert" : "status"}>{state === "error" ? adminT(error) : state === "denied" ? adminT("Active administrator access is required.") : adminT("Verifying administrator access…")}</p>{state === "error" && <button className="admin-button" onClick={() => void load(selectedUser, selectedProject)}>{adminT("Try again")}</button>}<Link href="/admin?tab=projects">{adminT("Return to Admin →")}</Link></div></main>;
 
-  return <main className="admin-page"><div className="admin-page-actions"><Link className="admin-button" href="/admin?tab=projects" onClick={guardLink}>{adminT("← Admin dashboard")}</Link></div><section className="admin-content">
+  return <main className="admin-page"><div className="admin-page-actions"><Link className="admin-button" href="/admin?tab=projects">{adminT("← Admin dashboard")}</Link></div><section className="admin-content">
     <div className="admin-heading-row"><div><p className="eyebrow">{adminT("Selected relationships")}</p><h1>{adminT("Project access.")}</h1><p className="admin-intro">{adminT("Choose a relationship and review exactly which opportunities they can access.")}</p></div><button className="admin-button" disabled={saving} onClick={() => { if (canLeave()) void load(selectedUser, selectedProject); }}>{adminT("Refresh permissions")}</button></div>
     <div className="admin-access-layout">
       <aside className="admin-panel"><h2 className="admin-subtitle">{adminT("Select a relationship.")}</h2><label className="admin-field">{adminT("Search")}<input type="search" disabled={saving || uncertain} value={search} placeholder={adminT("Name or email")} onChange={e => setSearch(e.target.value)} /></label><label className="admin-field admin-space-top">{adminT("Client or partner")}<select disabled={saving || uncertain} value={selectedUser} onChange={e => choose(e.target.value, selectedProject)}><option value="">{adminT("Select relationship…")}</option>{data.profiles.filter(p => p.id === selectedUser || matchesSearch(search, p.full_name, p.email)).map(p => <option key={p.id} value={p.id}>{p.full_name || p.email} · {adminT(p.role)}{p.is_active ? "" : adminT(" · Inactive")}</option>)}</select></label><label className="admin-field admin-space-top">{adminT("Project")}<select disabled={saving || uncertain} value={selectedProject} onChange={e => choose(selectedUser, e.target.value)}><option value="">{adminT("Select project…")}</option>{data.projects.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
-        {profile && <div className="admin-space-top"><span className="admin-status">{profile.is_active ? adminT("Active") : adminT("Inactive")} · {adminT(profile.role)}</span><p className="admin-help">{profile.email}</p>{!profile.is_active && <p className="admin-help">{adminT("This account is inactive. Saving permissions does not activate it.")}</p>}<div className="admin-space-top"><Link className="admin-button" href={"/admin/relationships/" + encodeURIComponent(profile.id)} onClick={guardLink}>{adminT("View relationship dossier →")}</Link></div></div>}
+        {profile && <div className="admin-space-top"><span className="admin-status">{profile.is_active ? adminT("Active") : adminT("Inactive")} · {adminT(profile.role)}</span><p className="admin-help">{profile.email}</p>{!profile.is_active && <p className="admin-help">{adminT("This account is inactive. Saving permissions does not activate it.")}</p>}<div className="admin-space-top"><Link className="admin-button" href={"/admin/relationships/" + encodeURIComponent(profile.id)}>{adminT("View relationship dossier →")}</Link></div></div>}
       </aside>
       <div className="admin-panel">{profile && project ? <>
-        <p className="eyebrow">{adminT("Offering permissions")}</p><h2 className="admin-subtitle">{project.title}</h2><p className="admin-help">{project.location}</p><Link href={"/admin/projects/" + encodeURIComponent(project.id)} className="admin-button admin-space-top" onClick={guardLink}>{adminT("Open Project Cockpit →")}</Link>
+        <p className="eyebrow">{adminT("Offering permissions")}</p><h2 className="admin-subtitle">{project.title}</h2><p className="admin-help">{project.location}</p><Link href={"/admin/projects/" + encodeURIComponent(project.id)} className="admin-button admin-space-top">{adminT("Open Project Cockpit →")}</Link>
         {!available.length && <p className="admin-empty">{adminT("No active offerings are available.")}</p>}
         <fieldset className="admin-permissions" disabled={saving || uncertain || inactiveGrants.length > 0}><legend className="admin-help">{adminT("Accessible opportunities")}</legend>{available.map(offering => <label className="admin-permission" key={offering.id}><input type="checkbox" checked={selected.includes(offering.id)} onChange={() => setSelected(ids => ids.includes(offering.id) ? ids.filter(id => id !== offering.id) : [...ids, offering.id])} /><span>{title(offering)}</span></label>)}</fieldset>
         {inactiveGrants.length > 0 && <p role="alert" className="admin-notice">{adminT("This account has saved permissions for inactive offerings. Review those offering records before editing this selection; they will not be removed silently.")}</p>}

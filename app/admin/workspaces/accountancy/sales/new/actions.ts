@@ -8,12 +8,45 @@ import type {FormActionState} from '../../../../../../lib/property-operations/fo
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const value=(f:FormData,k:string)=>String(f.get(k)??'').trim();
 const failed=(message='Could not confirm this operation. Refresh before retrying.'):FormActionState=>({status:'error',message});
-export async function createDraft(_:FormActionState,f:FormData):Promise<FormActionState>{
- const {db}=await requireEstateAdmin();const id=value(f,'request_id'),issuer=value(f,'issuer_id'),customer=value(f,'customer_id');if(![id,issuer,customer].every(x=>uuid.test(x)))return failed('Select an entity and customer.');
- const fields=['subject','address','due_on','reference','attention','tax_id','terms'];const spec:Record<string,unknown>=Object.fromEntries(fields.map(k=>[k,value(f,k)]));
- try{const descriptions=f.getAll('description'),qty=f.getAll('quantity'),price=f.getAll('unit_price'),vat=f.getAll('vat');if(descriptions.length>30||[qty,price,vat].some(a=>a.length!==descriptions.length))throw Error();spec.lines=descriptions.map((d,i)=>({description:String(d).trim(),quantity:String(qty[i]).trim().replace(',','.'),unit_cents:euroCents(String(price[i]).trim().replace(',','.')),vat:String(vat[i]).trim().replace(',','.')}));}catch{return failed('Check the amounts and invoice lines.');}
- const {data,error}=await db.rpc('mzs_create_service_draft',{p_id:id,p_issuer:issuer,p_customer:customer,p_spec:spec});if(error||data!==id)return failed(error?.code==='22023'?error.message:undefined);
- revalidatePath('/admin/workspaces/accountancy/sales/new');redirect('/admin/workspaces/accountancy/sales/drafts/'+id);
+export type DraftSaveResult =
+  | {status: 'saved' | 'alreadySaved'; id: string}
+  | {status: 'error'; message: string}
+  | {status: 'uncertain'};
+
+export async function createDraft(form: FormData): Promise<DraftSaveResult> {
+  const {db} = await requireEstateAdmin();
+  const id = value(form, 'request_id');
+  const issuer = value(form, 'issuer_id');
+  const customer = value(form, 'customer_id');
+  if (![id, issuer, customer].every(field => uuid.test(field))) {
+    return {status: 'error', message: 'Select an entity and customer.'};
+  }
+  const fields = ['subject', 'address', 'due_on', 'reference', 'attention', 'tax_id', 'terms'];
+  const spec: Record<string, unknown> = Object.fromEntries(fields.map(key => [key, value(form, key)]));
+  try {
+    const descriptions = form.getAll('description');
+    const quantities = form.getAll('quantity');
+    const prices = form.getAll('unit_price');
+    const taxes = form.getAll('vat');
+    if (descriptions.length > 30 || [quantities, prices, taxes].some(values => values.length !== descriptions.length)) throw Error();
+    spec.lines = descriptions.map((description, index) => ({
+      description: String(description).trim(),
+      quantity: String(quantities[index]).trim().replace(',', '.'),
+      unit_cents: euroCents(String(prices[index]).trim().replace(',', '.')),
+      vat: String(taxes[index]).trim().replace(',', '.'),
+    }));
+  } catch {
+    return {status: 'error', message: 'Check the amounts and invoice lines.'};
+  }
+  const {data, error} = await db.rpc('mzs_create_service_draft', {p_id: id, p_issuer: issuer, p_customer: customer, p_spec: spec});
+  if (error?.code === '22023') {
+    return error.message === 'Request identifier already used'
+      ? {status: 'alreadySaved', id}
+      : {status: 'error', message: error.message};
+  }
+  if (error || data !== id) return {status: 'uncertain'};
+  revalidatePath('/admin/workspaces/accountancy/sales/new');
+  return {status: 'saved', id};
 }
 export async function issueDraft(_:FormActionState,f:FormData):Promise<FormActionState>{
  const {db}=await requireEstateAdmin();const id=value(f,'draft_id');if(!uuid.test(id)||f.get('confirmed')!=='yes')return failed('Review and confirm the draft before issuing.');

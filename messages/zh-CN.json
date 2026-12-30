@@ -199,6 +199,8 @@
     "private_access": "私人使用",
     "title": "客户及合作伙伴登录",
     "intro": "进入你的专属 MZS 空间。",
+    "admin_title": "MZS 管理后台登录",
+    "admin_intro": "请使用您的 MZS 管理员账户登录。",
     "email": "电子邮箱",
     "password": "密码",
     "forgot": "忘记密码？",

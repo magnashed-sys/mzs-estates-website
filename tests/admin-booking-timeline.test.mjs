@@ -18,6 +18,7 @@ async function bookings(dates,language='en'){
   if(n==='react'||n==='react/jsx-runtime')return require(n);
   if(n==='next/link')return {default:'a'};
   if(n==='next/navigation')return {redirect:url=>{throw Error(url)}};
+  if(n.endsWith('.css'))return {default:{}};
   if(n.includes('booking-timeline'))return {...timeline,bookingToday:()=> '2026-10-28'};
   if(n.includes('estate-properties'))return {requireEstateAdmin:async()=>{calls.push('auth');return {db:{rpc:async(name,args)=>{calls.push({name,args});return {error:null,data:{items:rows,total:rows.length,years:[2026],properties:[],summary:{agreed:0,paid:0,outstanding:0,credit:0,guest:rows.length,owner:0,blocked:0,requested:0}}}}}}}};
   throw Error(n);

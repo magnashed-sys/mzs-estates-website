@@ -199,6 +199,8 @@
     "private_access": "Súkromný prístup",
     "title": "Prihlásenie klientov a partnerov",
     "intro": "Vstúp do svojho súkromného prostredia MZS.",
+    "admin_title": "Prihlásenie do administrácie MZS",
+    "admin_intro": "Prihláste sa pomocou svojho účtu správcu MZS.",
     "email": "E-mail",
     "password": "Heslo",
     "forgot": "Nepamätáš si heslo?",

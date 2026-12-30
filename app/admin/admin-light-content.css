@@ -143,6 +143,7 @@
   min-height: 43px;
 }
 .admin-light-content :is(input,textarea)::placeholder { color: #728276 !important; opacity: 1; }
+.admin-light-content [class*="contact-inputs_field__"] { color: var(--mzs-admin-ink); }
 .admin-light-content :is(input[type=checkbox],input[type=radio]) { accent-color: #2e6049 !important; }
 .admin-light-content :is(input,select,textarea):disabled {
   background: #f0f1ed !important;

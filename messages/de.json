@@ -35,6 +35,8 @@
     "private_access": "Privater Zugang",
     "title": "Anmeldung für Kunden und Partner",
     "intro": "Zugang zu deinem privaten MZS-Bereich.",
+    "admin_title": "Anmeldung zur MZS-Verwaltung",
+    "admin_intro": "Melden Sie sich mit Ihrem MZS-Administrationskonto an.",
     "email": "E-Mail",
     "password": "Passwort",
     "forgot": "Passwort vergessen?",

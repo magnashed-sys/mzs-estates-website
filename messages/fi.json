@@ -199,6 +199,8 @@
     "private_access": "Yksityinen pääsy",
     "title": "Asiakkaiden ja kumppaneiden kirjautuminen",
     "intro": "Siirry omaan MZS-ympäristöösi.",
+    "admin_title": "Kirjautuminen MZS-hallintaan",
+    "admin_intro": "Kirjaudu sisään MZS-ylläpitäjätililläsi.",
     "email": "Sähköposti",
     "password": "Salasana",
     "forgot": "Unohditko salasanasi?",

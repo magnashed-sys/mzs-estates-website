@@ -610,6 +610,10 @@ export default function AdminPanels({section,initialFilter="pending"}:{section:T
       </>}
 
       {tab === "analytics" && <>
+        <div className="admin-panel">
+          <h2 className="admin-subtitle">MZS Insights</h2>
+          <Link className="admin-button" href="/admin/insights">{adminT("Manage articles and translations →")}</Link>
+        </div>
         <div className="admin-section-heading"><div><p className="eyebrow">{adminT("Public website")}</p><h2>{adminT("Website analytics.")}</h2></div><span className="admin-status">{adminT("Report in Vercel")}</span></div>
         <div className="admin-panel"><h3 className="admin-subtitle">{adminT("Vercel Web Analytics")}</h3><p className="admin-intro">{adminT("View visitors, page views and traffic sources in the existing Vercel report. Sign in with your authorised Vercel account.")}</p><a className="admin-button admin-button-primary admin-space-top" href={trafficReport} target="_blank" rel="noopener noreferrer">{adminT("Open MZS Analytics")} <ArrowUpRightIcon /></a><p className="admin-help admin-space-top">{adminT("Visitor figures are displayed in Vercel. They are not synchronised into this dashboard yet.")}</p></div>
         <div className="admin-project-grid"><article className="admin-panel"><p className="eyebrow">{adminT("Public traffic")}</p><h3 className="admin-subtitle">{adminT("Understand your audience.")}</h3><p className="admin-help">{adminT("Use the report to explore visited pages, countries, devices and referral sources over your selected period.")}</p></article><article className="admin-panel"><p className="eyebrow">{adminT("Private relationships")}</p><h3 className="admin-subtitle">{adminT("Review actual enquiries.")}</h3><p className="admin-help">{adminT("Access requests and account statuses are managed in Relationships. These are separate from website visitor counts.")}</p><button className="admin-button" onClick={() => openRequests("all")}>{adminT("View access requests →")}</button></article></div>

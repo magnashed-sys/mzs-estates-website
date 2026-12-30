@@ -7,6 +7,7 @@ import {saveInsight,type SaveState} from './actions';
 import Content from '../../insights/Content';
 import Cover from '../../insights/Cover';
 import {insightImages} from '../../../lib/insights/images';
+import {useAdminUnsavedChanges} from '../AdminNavigationGuard';
 import s from './admin.module.css';
 import articleStyle from '../../insights/insights.module.css';
 function localInput(value:string){const date=new Date(value);return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);}
@@ -19,7 +20,7 @@ export default function Editor({article,es}:{article:Insight & {slug_locked?:boo
  const [time,setTime]=useState(''),[timezone,setTimezone]=useState(''),[dirty,setDirty]=useState(false);
  useEffect(()=>{setTime(localInput(article.publish_at||new Date().toISOString()));setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);},[article.id,article.publish_at]);
  useEffect(()=>{if(state.status==='success'){setDirty(false);if(article.revision===0)router.replace('/admin/insights/'+state.id);router.refresh();}},[state,router,article.revision]);
- useEffect(()=>{const handler=(e:BeforeUnloadEvent)=>{if(dirty){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',handler);return()=>window.removeEventListener('beforeunload',handler);},[dirty]);
+ useAdminUnsavedChanges(dirty,pending);
  const iso=time&&Number.isFinite(new Date(time).getTime())?new Date(time).toISOString():'';
  return <form action={action} className={s.editor} onChange={()=>setDirty(true)}>
  <input type="hidden" name="id" value={article.id}/><input type="hidden" name="article_id" value={article.article_id}/><input type="hidden" name="revision" value={state.revision??article.revision}/><input type="hidden" name="publish_at" value={iso}/>

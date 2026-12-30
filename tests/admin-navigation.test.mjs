@@ -12,9 +12,11 @@ test('one ordered eight-tab navigation with one active Staff tab on the time rep
  const html=renderToStaticMarkup(React.createElement(nav().default));
  const labels=[...html.matchAll(/<a\b[^>]*>([^<]+)<\/a>/g)].map(x=>x[1]);assert.deepEqual(labels,['Cockpit','Bookings','Real Estate','Capital','Relationships','Staff','Accountancy','System']);
  assert.equal((html.match(/aria-current="page"/g)||[]).length,1);assert.match(html,/aria-current="page"[^>]*>Staff/);
+ assert.match(html,/<button[^>]*aria-expanded="false"[^>]*>.*<strong>Staff<\/strong><\/button>/);
 });
 test('specialist routes keep the correct primary section, including mixed legacy action queues',()=>{
  const f=nav().activeWorkspace;
+ assert.equal(f('/admin/insights/new'),'System');
  for(const [path,q,expected] of [['/admin/workspaces/estates/history',null,'Accountancy'],['/admin/workspaces/estates/expenses/sales-export',null,'Accountancy'],['/admin/workspaces/estates/actions','corrections','Staff'],['/admin/workspaces/estates/actions','budgets','Real Estate'],['/admin/owner-stays',null,'Bookings'],['/admin/member-companies',null,'Relationships'],['/admin/project-access',null,'Relationships'],['/admin/group/capital/deals/123',null,'Capital'],['/admin/property-operations-pilot',null,'System'],['/admin/projects/123',null,'Real Estate']])assert.equal(f(path,q),expected);
 });
 test('Staff and Accountancy hubs enforce admin access before rendering module links',async()=>{

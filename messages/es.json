@@ -199,6 +199,8 @@
     "private_access": "Acceso privado",
     "title": "Acceso de clientes y socios",
     "intro": "Accede a tu espacio privado de MZS.",
+    "admin_title": "Acceso a la administración de MZS",
+    "admin_intro": "Inicia sesión con tu cuenta de administración de MZS.",
     "email": "Correo electrónico",
     "password": "Contraseña",
     "forgot": "¿Has olvidado tu contraseña?",

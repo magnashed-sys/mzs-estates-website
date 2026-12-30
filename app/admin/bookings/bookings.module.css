@@ -1,0 +1,131 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(16px, 3vw, 36px) clamp(14px, 4vw, 60px);
+}
+.content { max-width: 1500px; margin: 0 auto; }
+.title { font: 400 clamp(36px, 5vw, 58px)/1.15 Georgia, serif; margin: 12px 0 8px; }
+.intro { max-width: 60ch; margin: 0; line-height: 1.6; }
+.workflows, .filterActions, .pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.workflows { margin: 16px 0; }
+.workflows a, .pagination a, .filterActions > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0 !important;
+}
+.filterPanel h2 { font: 400 24px/1.2 Georgia, serif; margin: 0 0 12px; }
+.filterForm, .moreFilters[open] { display: grid; gap: 10px; }
+.filterFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.filterFields label { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.filterFields :is(input, select) { min-width: 0 !important; width: 100%; font: inherit; }
+.filterFields .search { grid-column: span 2; }
+.moreFilters summary { display: list-item; width: fit-content; padding: 8px 0; cursor: pointer; color: #28543f; }
+.moreFilters .filterFields { margin: 4px 0 8px; }
+.filterActions .button { cursor: pointer; font-weight: 600; }
+.resultSummary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.resultSummary p { margin: 0; font-size: 13px; }
+.totalsLink { display: none; }
+.filterError { margin: 12px 0 0; padding: 10px; border-radius: 6px; }
+.results { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.resultPanel { min-width: 0; overflow: hidden; border: 1px solid #dce3d9; border-radius: 5px; background: #fff; }
+.tableScroll { overflow-x: auto; }
+.table { width: 100%; min-width: 1020px; border-collapse: collapse; text-align: left; }
+.table :is(th,td) { padding: 10px 9px; vertical-align: top; }
+.table th { font-weight: 600; }
+.table td { border-top: 1px solid #e5e9e0; }
+.reservation a { display: block; font-size: 13px; text-decoration: underline; }
+.reservation a strong { display: block; }
+.reservationState {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: #e7eee4;
+  color: #244d37;
+  font-size: 12px;
+  line-height: 1.35;
+  text-transform: capitalize;
+}
+.reservationState:is([data-state="requested"],[data-state="pending"]) { background: #f5eddb; color: #59451c; }
+.reservationState:is([data-state="cancelled"],[data-state="declined"],[data-state="rejected"],[data-state="withdrawn"]) { background: #fbede6; color: #793b30; }
+.todayLine td { padding: 10px 12px; border-top: 2px solid #28543f !important; background: #e7eee4; }
+.todayLine span { margin-left: 12px; font-size: 12px; }
+.cellLabel { display: none; }
+.currentStay { display: block; }
+.empty { padding: 10px 18px; }
+.pagination { justify-content: space-between; color: #50695a; font-size: 13px; }
+.totals { order: -1; display: grid; gap: 10px; }
+.totalGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.totalGrid p { font-size: clamp(18px, 2.2vw, 28px); margin: 5px 0 0; overflow-wrap: anywhere; }
+.note { font-size: 12px; line-height: 1.55; margin: 0 0 4px; }
+.content > .note { margin-top: 18px; }
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .totals { order: 0; }
+  .totalsLink { display: inline; font-size: 13px; }
+  .resultPanel { border: 0; background: transparent; overflow: visible; }
+  .tableScroll { overflow: visible; }
+  .table, .table tbody { display: block; min-width: 0; }
+  .table { background: transparent !important; }
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .bookingRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 14px;
+    margin: 0 0 8px;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #dce3d9;
+    border-radius: 6px;
+  }
+  .bookingRow td { padding: 0; border-top: 0; overflow-wrap: anywhere; font-size: 13px; }
+  .bookingRow .reservation {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #dce3d9;
+  }
+  .reservation a { min-height: 44px; display: flex; flex-direction: column; justify-content: center; }
+  .reservationState { margin-top: 0; }
+  .cellLabel { display: block; color: #50695a; font-size: 11px; }
+  .todayLine { display: block; margin: 0 0 8px; }
+  .todayLine td, .todayLine span { display: block; margin: 0; }
+  .empty { margin: 0; padding: 12px; border: 1px solid #dce3d9; border-radius: 6px; }
+}
+@media (max-width: 580px) {
+  .workflows { margin: 10px 0; }
+  .workflows a { padding-inline: 8px !important; font-size: 12px; }
+  .filterPanel { padding: 12px !important; }
+  .filterPanel h2 { font-size: 19px; margin-bottom: 8px; }
+  .filterFields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .totalGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .totalGrid > div { padding: 12px !important; }
+}

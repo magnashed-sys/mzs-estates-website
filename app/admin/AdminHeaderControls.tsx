@@ -35,7 +35,7 @@ export default function AdminHeaderControls({groupAdmin, trader=false}: {groupAd
   }
 
   return <header className={s.shell} onClickCapture={event => {
-    if ((event.target as Element).closest('a') && !mayLeave()) {
+    if (pending.current && (event.target as Element).closest('a')) {
       event.preventDefault();
       event.stopPropagation();
     }
