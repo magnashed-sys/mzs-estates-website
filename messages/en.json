@@ -199,6 +199,8 @@
     "private_access": "Private Access",
     "title": "Client & Partner Login",
     "intro": "Access your private MZS environment.",
+    "admin_title": "MZS Administration sign-in",
+    "admin_intro": "Sign in with your MZS administrator account.",
     "email": "Email",
     "password": "Password",
     "forgot": "Forgot your password?",

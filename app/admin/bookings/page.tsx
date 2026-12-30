@@ -1,10 +1,11 @@
 
 import {getAdminI18n} from '../../../lib/admin/i18n-server';
-import {Fragment} from 'react';
+import {Fragment, type ReactNode} from 'react';
 import {bookingToday,bookingTodayBoundary} from '../../../lib/estates/booking-timeline';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {requireEstateAdmin} from "../../../lib/security/estate-properties";
+import s from "./bookings.module.css";
 
 export const dynamic="force-dynamic";
 type RawParams=Record<string,string|string[]|undefined>;
@@ -19,7 +20,7 @@ type Result={total:number;items:Row[];years:number[];properties:{id:string;name:
 const param=(input:RawParams,key:string)=>{
  const value=input[key];return typeof value==="string"?value.trim():"";
 };
-const money=(v:number|null, adminLocale = 'en-GB')=>v===null?"Not priced":new Intl.NumberFormat(adminLocale,{style:"currency",currency:"EUR"}).format(v);
+const money=(v:number, adminLocale = 'en-GB')=>new Intl.NumberFormat(adminLocale,{style:"currency",currency:"EUR"}).format(v);
 const formatDate=(s:string, adminLocale = 'en-GB')=>s?new Intl.DateTimeFormat(adminLocale,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(s+"T12:00:00Z")):"—";
 const UUID=/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
 const style={background:"#ffffff",border:"1px solid #dce3d9",padding:20,borderRadius:5} as const;
@@ -28,6 +29,17 @@ const linkStyle={color:"#28543f",textDecoration:"none"} as const;
 const statuses=["requested","confirmed","cancelled","declined","blocked","test_approved","approved","pending","rejected","withdrawn"];
 const categories=["Guest booking","Owner stay","Unavailable"];
 const periods:[string,string][]=[["all","All dates"],["upcoming","Upcoming check-ins"],["current","Current stays"],["past","Completed stays"]];
+const detailColumns=["Guest / contact","Invoice recipient","Property","Type","Check-in","Check-out","Total amount","Paid","Outstanding","Payment status"] as const;
+
+function paymentStatus({category,status,amount,paid}:Row) {
+ if(category==="Owner stay")return "Complimentary";
+ if(category!=="Guest booking"||status!=="confirmed")return "Not applicable";
+ if(amount===null)return "Not priced";
+ if(amount===0)return "No charge";
+ if(paid>amount)return "Overpaid";
+ if(paid===amount)return "Paid";
+ return paid>0?"Partly paid":"Unpaid";
+}
 export default async function AdminBookings({searchParams}:{searchParams:Promise<RawParams>}){
  const {t:adminT,locale:adminLocale}=await getAdminI18n();
 
@@ -74,84 +86,126 @@ export default async function AdminBookings({searchParams}:{searchParams:Promise
   return bookingId?"/admin/bookings/"+bookingId+"?"+new URLSearchParams({returnTo}).toString():"/admin/owner-stays#request-"+r.id;
  };
  const today=bookingToday(),boundary=bookingTodayBoundary(rows,today);
- const todayLine=<tr data-today-boundary={today}><td colSpan={11} style={{padding:'14px 12px',borderTop:'3px solid #28543f',borderBottom:'1px solid #28543f',background:'#e7eee4',color:'#28543f'}}><strong>{adminT("Today ·")} {formatDate(today, adminLocale)}</strong><span style={{marginLeft:16,fontSize:12}}>{adminT("Later arrivals above · Today and earlier arrivals below")}{boundary===0?adminT(" · No later arrivals on this page"):boundary===rows.length?adminT(" · Earlier arrivals may be on the next page"):''}</span></td></tr>;
+ const todayLine=<tr role="row" data-today-boundary={today} className={s.todayLine}><td role="cell" colSpan={11}><strong>{adminT("Today ·")} {formatDate(today, adminLocale)}</strong><span>{adminT("Later arrivals above · Today and earlier arrivals below")}{boundary===0?adminT(" · No later arrivals on this page"):boundary===rows.length?adminT(" · Earlier arrivals may be on the next page"):''}</span></td></tr>;
  const loadedFrom=total===0?0:offset+1;
  const loadedTo=Math.min(offset+rows.length,total);
- return <main style={{background:"#f5f5f0",color:"#243f35",minHeight:"100vh",padding:"36px clamp(18px,4vw,60px)"}}>
-  <div style={{maxWidth:1500,margin:"0 auto"}}>
+ const additionalFilters=[year!==null,property!==null,category!=="all",period!=="all",archive!=="active",pageSize!==25].filter(Boolean).length;
+ return <main style={{background:"#f5f5f0",color:"#243f35"}} className={s.page}>
+  <div className={s.content}>
    <Link href="/admin/workspaces/group" style={linkStyle}>{adminT("← Group Administration")}</Link>
-   <p style={{fontSize:11,letterSpacing:3,color:"#28543f",marginTop:30}}>{adminT("MZS GROUP / ADMINISTRATION")}</p>
-   <h1 style={{fontFamily:"Georgia,serif",fontWeight:400,fontSize:"clamp(36px,5vw,58px)",margin:"8px 0"}}>{adminT("Bookings.")}</h1>
-   <p style={{color:"#5d7064",maxWidth:850,lineHeight:1.8}}>{adminT("Central reservations and owner stays. Search and filter your full booking history in the database, then open an audited dossier. Original booking details and corrected billing recipients remain available.")}</p>
-   <nav aria-label={adminT("Booking workflows")} style={{display:"flex",gap:10,flexWrap:"wrap",margin:"24px 0"}}>
+   <h1 className={s.title}>{adminT("Bookings.")}</h1>
+   <p className={s.intro}>{adminT("Find guest reservations, owner stays and unavailable periods.")}</p>
+   <nav aria-label={adminT("Booking workflows")} className={s.workflows}>
     <Link href="/admin/bookings/operations" style={{...control,...linkStyle}}>{adminT("Requests & Calendar")}</Link>
     <Link href="/admin/owner-stays" style={{...control,...linkStyle}}>{adminT("Owner stays")}</Link>
    </nav>
-   <section style={style} aria-label={adminT("Search and filter bookings")}>
-    <h2 style={{fontFamily:"Georgia,serif",fontWeight:400,fontSize:25,margin:"0 0 18px"}}>{adminT("Find reservations")}</h2>
-    <form action="/admin/bookings" method="GET" style={{display:"flex",gap:12,alignItems:"end",flexWrap:"wrap"}}>
-     <label style={{display:"grid",gap:6}}>{adminT("Search")}<input style={{...control,width:250}} name="q" maxLength={150} defaultValue={query} placeholder={adminT("Guest, company, original reference…")}/>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Year (check-in)")}<select style={control} name="year" defaultValue={year??""}><option value="">{adminT("All years")}</option>{(payload?.years||[]).map(y=><option key={y} value={y}>{y}</option>)}</select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Property")}<select style={control} name="property" defaultValue={property??""}><option value="">{adminT("All properties")}</option>{(payload?.properties||[]).map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Type")}<select style={control} name="category" defaultValue={category}><option value="all">{adminT("All types")}</option>{categories.map(x=><option key={x} value={x}>{adminT(x)}</option>)}</select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Status")}<select style={control} name="status" defaultValue={status}><option value="all">{adminT("All statuses")}</option>{statuses.map(x=><option key={x} value={x}>{adminT(x.replaceAll("_"," "))}</option>)}</select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Period")}<select style={control} name="period" defaultValue={period}>{periods.map(([id,label])=><option key={id} value={id}>{adminT(label)}</option>)}</select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Archive")}<select style={control} name="archive" defaultValue={archive}><option value="active">{adminT("Not archived")}</option><option value="archived">{adminT("Archived")}</option><option value="all">{adminT("Including archive")}</option></select>
-     </label>
-     <label style={{display:"grid",gap:6}}>{adminT("Per page")}<select style={control} name="size" defaultValue={pageSize}>{[25,50,100].map(x=><option key={x} value={x}>{adminT(x)}</option>)}</select>
-     </label>
-     <button style={{...control,background:"#28543f",color:"#edf1e9",fontWeight:700,cursor:"pointer"}} type="submit">{adminT("Apply filters")}</button>
-     <Link href="/admin/bookings" style={{...control,...linkStyle}}>{adminT("Reset")}</Link>
+
+   <section style={style} className={s.filterPanel} aria-label={adminT("Search and filter bookings")}>
+    <h2>{adminT("Find reservations")}</h2>
+    <form action="/admin/bookings" method="GET" className={s.filterForm}>
+     <div className={s.filterFields}>
+      <label className={s.search}>{adminT("Search")}<input type="search" style={control} name="q" maxLength={150} defaultValue={query} placeholder={adminT("Guest, company, original reference…")}/></label>
+      <label>{adminT("Status")}<select style={control} name="status" defaultValue={status}>
+       <option value="all">{adminT("All statuses")}</option>
+       {statuses.map(value=><option key={value} value={value}>{adminT(value.replaceAll("_"," "))}</option>)}
+      </select></label>
+     </div>
+     <details className={s.moreFilters}>
+      <summary>{additionalFilters ? adminT("More filters ({p0} active)", {p0: additionalFilters}) : adminT("More filters")}</summary>
+      <div className={s.filterFields}>
+       <label>{adminT("Year (check-in)")}<select style={control} name="year" defaultValue={year??""}>
+        <option value="">{adminT("All years")}</option>{(payload?.years||[]).map(value=><option key={value} value={value}>{value}</option>)}
+       </select></label>
+       <label>{adminT("Property")}<select style={control} name="property" defaultValue={property??""}>
+        <option value="">{adminT("All properties")}</option>{(payload?.properties||[]).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+       </select></label>
+       <label>{adminT("Type")}<select style={control} name="category" defaultValue={category}>
+        <option value="all">{adminT("All types")}</option>{categories.map(value=><option key={value} value={value}>{adminT(value)}</option>)}
+       </select></label>
+       <label>{adminT("Period")}<select style={control} name="period" defaultValue={period}>
+        {periods.map(([id,label])=><option key={id} value={id}>{adminT(label)}</option>)}
+       </select></label>
+       <label>{adminT("Archive")}<select style={control} name="archive" defaultValue={archive}>
+        <option value="active">{adminT("Not archived")}</option><option value="archived">{adminT("Archived")}</option><option value="all">{adminT("Including archive")}</option>
+       </select></label>
+       <label>{adminT("Per page")}<select style={control} name="size" defaultValue={pageSize}>{[25,50,100].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
+      </div>
+     </details>
+     <div className={s.filterActions}>
+      <button style={control} className={s.button} type="submit">{adminT("Apply filters")}</button>
+      <Link href="/admin/bookings" style={{...control,...linkStyle}}>{adminT("Reset")}</Link>
+     </div>
     </form>
-    {error&&<p role="alert" style={{color:"#8b443a"}}>{adminT("Booking records could not be loaded. Please refresh or try again. No data has been modified.")}</p>}
-    {!error&&<p role="status" style={{color:"#50695a",margin:"18px 0 0"}}>
-      {adminT("Showing")} {loadedFrom}–{loadedTo}  {adminT("of")} <strong style={{color:"#28543f"}}>{total}</strong>  {adminT("matching records · Page")} {page}  {adminT("of")} {maxPage}{adminT(". Search and filters apply to the full register, not only the current page.")}</p>}
+    {error&&<p role="alert" className={s.filterError}>{adminT("Booking records could not be loaded. Please refresh or try again. No data has been modified.")}</p>}
+    {!error&&<div className={s.resultSummary}>
+     <p role="status">{adminT("Showing")} {loadedFrom}–{loadedTo} {adminT("of")} <strong>{total}</strong> {adminT("matching records · Page")} {page} {adminT("of")} {maxPage}</p>
+     <a className={s.totalsLink} href="#booking-totals">{adminT("View totals")}</a>
+    </div>}
    </section>
-   {!error&&<section aria-label={adminT("Filtered booking totals")} style={{display:"flex",flexWrap:"wrap",gap:12,margin:"18px 0 22px"}}>
-    {([["Guest bookings",payload?.summary?.guest],["Awaiting review",payload?.summary?.requested],["Owner stays",payload?.summary?.owner],["Unavailable periods",payload?.summary?.blocked]] as const).map(([name,amount])=>
-      <div key={name} style={{...style,minWidth:165,flex:"1 1 160px"}}><small style={{color:"#28543f"}}>{name}</small>
-       <p style={{fontSize:29,margin:"8px 0 0"}}>{amount??0}</p>
-      </div>)}
-   </section>}
-   {!error&&<section aria-label={adminT("Filtered payment totals")} style={{display:"flex",flexWrap:"wrap",gap:12,margin:"18px 0"}}>
-    {([["Total booking value",payload?.summary?.agreed],["Paid",payload?.summary?.paid],["Outstanding",payload?.summary?.outstanding],["Overpaid / credit",payload?.summary?.credit]] as const).map(([label,value])=><div key={label} style={{...style,flex:"1 1 180px"}}><small>{adminT(label)}</small><p style={{fontSize:26,margin:"8px 0"}}>{value==null?adminT("Unavailable"):money(value, adminLocale)}</p></div>)}
-    <p style={{width:"100%",color:"#5d7064",fontSize:12}}>{adminT("Totals cover all matching confirmed guest bookings across all pages. Owner stays are complimentary. Paid includes historical settlements confirmed by the owner and excludes reversed receipts.")}</p>
-   </section>}
-   {!error&&<section aria-label={adminT("Matching booking records")} style={{...style,padding:0,overflow:"hidden"}}>
-    <div style={{overflowX:"auto"}}>
-     <table style={{width:"100%",minWidth:1020,borderCollapse:"collapse",textAlign:"left"}}>
-      <thead style={{background:"#ffffff"}}><tr>{["Reservation","Guest / contact","Invoice recipient","Property","Type","Check-in","Check-out","Total amount","Paid","Outstanding","Payment status"].map(h=><th key={h} style={{padding:"13px 9px",borderBottom:"1px solid #dce3d9",fontWeight:500,color:"#28543f"}}>{adminT(h)}</th>)}</tr></thead>
-      <tbody>{rows.map((r,index)=><Fragment key={r.category+r.id}>{index===boundary&&todayLine}<tr style={{borderBottom:"1px solid #e0e7dd"}}>
-       <td style={{padding:"10px 9px"}}><Link href={dossierHref(r)} style={linkStyle}>{/^(LN|MB)-\d{4,}$/.test(r.sourceRef) && <span style={{display:"block"}}>{r.sourceRef}</span>}{r.category==="Owner stay"&&!ownerBookings.get(r.id)?adminT("Manage request →"):adminT("Open dossier →")}</Link></td>
-       <td style={{padding:"10px 9px"}}>{r.guestName}</td>
-       <td style={{padding:"10px 9px"}}>{r.invoiceRecipient||"—"}</td>
-       <td style={{padding:"10px 9px"}}>{r.property}</td>
-       <td style={{padding:"10px 9px"}}>{adminT(r.category)}</td>
-       <td style={{padding:"10px 9px",whiteSpace:"nowrap"}}>{formatDate(r.checkIn, adminLocale)}{r.checkIn<=today&&r.checkOut>today&&["confirmed","approved"].includes(r.status)&&r.category!=="Unavailable"&&<><br/><small style={{color:"#28543f"}}>{adminT("Current stay")}</small></>}</td>
-       <td style={{padding:"10px 9px",whiteSpace:"nowrap"}}>{formatDate(r.checkOut, adminLocale)}</td>
-       
-       <td style={{padding:"10px 9px",whiteSpace:"nowrap"}}>{r.category==="Owner stay"?adminT("Complimentary"):money(r.amount, adminLocale)}</td>
-       <td style={{padding:"10px 9px",whiteSpace:"nowrap"}}>{r.category==="Guest booking"?money(r.paid, adminLocale):"—"}</td>
-       <td style={{padding:"10px 9px",whiteSpace:"nowrap"}}>{r.category==="Guest booking"&&r.status==="confirmed"&&r.amount!==null?money(Math.max(0,r.amount-r.paid), adminLocale):"—"}</td>
-       <td style={{padding:"10px 9px"}}>{r.category==="Owner stay"?adminT("Complimentary"):r.category!=="Guest booking"||r.status!=="confirmed"?adminT("Not applicable"):r.amount===null?adminT("Not priced"):r.amount===0?adminT("No charge"):r.paid>r.amount?adminT("Overpaid"):r.paid>=r.amount?adminT("Paid"):r.paid>0?adminT("Partly paid"):adminT("Unpaid")}</td>
-      </tr></Fragment>)}{rows.length>0&&boundary===rows.length&&todayLine}</tbody>
-     </table>
+
+   {!error&&<div className={s.results}>
+    <section aria-label={adminT("Matching booking records")} className={s.resultPanel}>
+     {rows.length ? <div className={s.tableScroll}>
+      <table className={s.table} role="table" aria-label={adminT("Matching booking records")}>
+       <thead role="rowgroup"><tr role="row">{["Reservation",...detailColumns].map(label=><th key={label} scope="col" role="columnheader">{adminT(label)}</th>)}</tr></thead>
+       <tbody role="rowgroup">{rows.map((row,index)=>{
+        const isGuest=row.category==="Guest booking";
+        const isOwner=row.category==="Owner stay";
+        const amount=row.amount;
+        const isCurrent=row.checkIn<=today&&row.checkOut>today&&["confirmed","approved"].includes(row.status)&&row.category!=="Unavailable";
+        const details:Record<typeof detailColumns[number],ReactNode>={
+         "Guest / contact":row.guestName||"—",
+         "Invoice recipient":row.invoiceRecipient||"—",
+         Property:row.property,
+         Type:adminT(row.category),
+         "Check-in":<>{formatDate(row.checkIn,adminLocale)}{isCurrent&&<small className={s.currentStay}>{adminT("Current stay")}</small>}</>,
+         "Check-out":formatDate(row.checkOut,adminLocale),
+         "Total amount":isOwner?adminT("Complimentary"):amount===null?adminT("Not priced"):money(amount,adminLocale),
+         Paid:isGuest?money(row.paid,adminLocale):"—",
+         Outstanding:isGuest&&row.status==="confirmed"&&amount!==null?money(Math.max(0,amount-row.paid),adminLocale):"—",
+         "Payment status":adminT(paymentStatus(row)),
+        };
+        return <Fragment key={row.category+row.id}>
+         {index===boundary&&todayLine}
+         <tr role="row" className={s.bookingRow}>
+          <td role="cell" className={s.reservation}>
+           <Link href={dossierHref(row)} style={linkStyle}>
+            {/^(LN|MB)-\d{4,}$/.test(row.sourceRef)&&<strong>{row.sourceRef}</strong>}
+            {isOwner&&!ownerBookings.get(row.id)?adminT("Manage request →"):adminT("Open dossier →")}
+           </Link>
+           <span className={s.reservationState} data-state={row.status}>
+            <span className={s.visuallyHidden}>{adminT("Reservation status")} </span>{adminT(row.status.replaceAll("_"," "))}
+           </span>
+          </td>
+          {detailColumns.map(label=><td key={label} role="cell"><span className={s.cellLabel} aria-hidden="true">{adminT(label)}</span>{details[label]}</td>)}
+         </tr>
+        </Fragment>;
+       })}{boundary===rows.length&&todayLine}</tbody>
+      </table>
+     </div>:<p className={s.empty}>{adminT("No reservations match these filters. Change the year or search terms.")}</p>}
+    </section>
+
+    <nav aria-label={adminT("Booking result pages")} className={s.pagination}>
+     <div>{page>1?<Link style={{...control,...linkStyle}} href={href(page-1)}>{adminT("← Previous page")}</Link>:<span>{adminT("First page")}</span>}</div>
+     <span>{adminT("Page")} {page} / {maxPage}</span>
+     <div>{page<maxPage?<Link style={{...control,...linkStyle}} href={href(page+1)}>{adminT("Next page →")}</Link>:<span>{adminT("Last page")}</span>}</div>
+    </nav>
+
+    <div id="booking-totals" className={s.totals}>
+     <section aria-label={adminT("Filtered booking totals")} className={s.totalGrid}>
+      {([["Guest bookings",payload?.summary?.guest],["Awaiting review",payload?.summary?.requested],["Owner stays",payload?.summary?.owner],["Unavailable periods",payload?.summary?.blocked]] as const).map(([label,amount])=>
+       <div key={label} style={style}><small>{adminT(label)}</small><p>{amount??0}</p></div>
+      )}
+     </section>
+     <section aria-label={adminT("Filtered payment totals")} className={s.totalGrid}>
+      {([["Total booking value",payload?.summary?.agreed],["Paid",payload?.summary?.paid],["Outstanding",payload?.summary?.outstanding],["Overpaid / credit",payload?.summary?.credit]] as const).map(([label,value])=>
+       <div key={label} style={style}><small>{adminT(label)}</small><p>{value==null?adminT("Unavailable"):money(value,adminLocale)}</p></div>
+      )}
+     </section>
+     <p className={s.note}>{adminT("Totals cover all matching confirmed guest bookings across all pages. Owner stays are complimentary. Paid includes historical settlements confirmed by the owner and excludes reversed receipts.")}</p>
     </div>
-    {!rows.length&&<p style={{padding:22}}>{adminT("No reservations match these filters. Change the year or search terms.")}</p>}
-   </section>}
-   {!error&&<nav aria-label={adminT("Booking result pages")} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,margin:"22px 0",flexWrap:"wrap"}}>
-    <div>{page>1?<Link style={{...control,...linkStyle}} href={href(page-1)}>{adminT("← Previous page")}</Link>:<span style={{color:"#607568"}}>{adminT("First page")}</span>}</div>
-    <span style={{color:"#50695a"}}>{adminT("Page")} {page} / {maxPage}</span>
-    <div>{page<maxPage?<Link style={{...control,...linkStyle}} href={href(page+1)}>{adminT("Next page →")}</Link>:<span style={{color:"#607568"}}>{adminT("Last page")}</span>}</div>
-   </nav>}
-   <p style={{color:"#607568",fontSize:12,lineHeight:1.6}}>{adminT("Reservations are listed by arrival date, newest first. Confirmed amounts are not proof of payment. Booking requests, cancellations and owner stays continue to use their existing controlled workflows.")}</p>
+   </div>}
+   <p className={s.note}>{adminT("Reservations are listed by arrival date, newest first. Confirmed amounts are not proof of payment. Booking requests, cancellations and owner stays continue to use their existing controlled workflows.")}</p>
   </div>
  </main>;
 }
-

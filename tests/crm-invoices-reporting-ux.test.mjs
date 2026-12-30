@@ -18,8 +18,8 @@ test('CRM register adds role and account-state filtering without changing author
  assert.match(register,/const crmCount=relationships\.length\+availableAccounts\.length/);
  assert.match(register,/const companyCount=relationships\.filter/);
  assert.match(register,/setSearch\(''\);setFilter\('all'\);setRoleFilter\('all'\);setAccountFilter\('all'\)/);
- assert.match(register,/href=\{'\/admin\/relationships\/overview\?relationship='\+r\.id\}/);
- assert.match(register,/href=\{'\/admin\/relationships\/invoices\/'\+r\.id\}/);
+ assert.match(register,/href=\{'\/admin\/relationships\/overview\?relationship='\+record\.id\}/);
+ assert.match(register,/href=\{'\/admin\/relationships\/invoices\/'\+record\.id\}/);
  assert.match(css,/\.summary\{display:grid/);
  assert.match(css,/max-width:560px/);
  assert.doesNotMatch(register,/deleteUser|updateUserById/);

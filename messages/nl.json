@@ -199,6 +199,8 @@
     "private_access": "Private toegang",
     "title": "Inloggen cliënten & partners",
     "intro": "Ga naar je persoonlijke MZS-omgeving.",
+    "admin_title": "Inloggen bij MZS Beheer",
+    "admin_intro": "Log in met je MZS-beheerdersaccount.",
     "email": "E-mailadres",
     "password": "Wachtwoord",
     "forgot": "Wachtwoord vergeten?",

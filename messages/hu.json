@@ -199,6 +199,8 @@
     "private_access": "Privát hozzáférés",
     "title": "Ügyfél- és partnerbelépés",
     "intro": "Lépj be a saját MZS-felületedre.",
+    "admin_title": "Bejelentkezés az MZS adminisztrációs felületére",
+    "admin_intro": "Jelentkezzen be MZS-adminisztrátori fiókjával.",
     "email": "E-mail",
     "password": "Jelszó",
     "forgot": "Elfelejtetted a jelszavadat?",

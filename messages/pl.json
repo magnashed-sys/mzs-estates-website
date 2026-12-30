@@ -199,6 +199,8 @@
     "private_access": "Dostęp prywatny",
     "title": "Logowanie klientów i partnerów",
     "intro": "Uzyskaj dostęp do swojej prywatnej przestrzeni MZS.",
+    "admin_title": "Logowanie do panelu administracyjnego MZS",
+    "admin_intro": "Zaloguj się na konto administratora MZS.",
     "email": "E-mail",
     "password": "Hasło",
     "forgot": "Nie pamiętasz hasła?",

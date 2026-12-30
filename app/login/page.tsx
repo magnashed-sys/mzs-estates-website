@@ -5,16 +5,22 @@ import styles from "../public-access-refresh.module.css";
 import PublicHeader from "../components/PublicHeader";
 import HomeContactFooter from "../components/HomeContactFooter";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
+import {useSearchParams} from "next/navigation";
 import {useLocale, useTranslations} from "next-intl";
 import {rememberLocale} from "../../i18n/client-preference";
 import recoveryStyles from "../account-recovery.module.css";
 import { createClient } from "../../lib/supabase/client";
 
 export default function LoginPage() {
+  return <Suspense><LoginScreen /></Suspense>;
+}
+
+function LoginScreen() {
   const t = useTranslations("Login");
   const navigation = useTranslations("Header");
   const locale = useLocale();
+  const administration = useSearchParams().get("role") === "admin";
   const background = "/images/client-login-bg.webp";
 
   const [email, setEmail] = useState("");
@@ -174,9 +180,9 @@ export default function LoginPage() {
         style={{ position: "relative" }}
       >
         <p className="eyebrow">{t("private_access")}</p>
-        <h1 className={styles.loginTitle}>{t("title")}</h1>
+        <h1 className={styles.loginTitle}>{t(administration ? "admin_title" : "title")}</h1>
         <p className="login-intro">
-          {t("intro")}
+          {t(administration ? "admin_intro" : "intro")}
         </p>
 
         <RussianAccessNotice />
@@ -250,16 +256,16 @@ export default function LoginPage() {
             <button type="submit" disabled={loading}>
               {loading ? t("signing_in") : t("login") + " →"}
             </button>
-            <a href="/request-access" className={styles.requestAccessButton}
+            {!administration && <a href="/request-access" className={styles.requestAccessButton}
               onClick={() => rememberLocale(locale)}>
               {navigation("request_access")} →
-            </a>
+            </a>}
           </div>
         </form>
 
-        <p className="login-note">
+        {!administration && <p className="login-note">
           {t("note")}
-        </p>
+        </p>}
       </section>
 
       <div className={styles.publicFooter}>

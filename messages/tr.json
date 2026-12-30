@@ -199,6 +199,8 @@
     "private_access": "Özel Erişim",
     "title": "Müşteri ve İş Ortağı Girişi",
     "intro": "Özel MZS alanına eriş.",
+    "admin_title": "MZS yönetim panelinde oturum açma",
+    "admin_intro": "MZS yönetici hesabınızla oturum açın.",
     "email": "E-posta",
     "password": "Şifre",
     "forgot": "Şifreni mi unuttun?",

@@ -199,6 +199,8 @@
     "private_access": "Privati prieiga",
     "title": "Klientų ir partnerių prisijungimas",
     "intro": "Prisijunk prie savo privačios MZS aplinkos.",
+    "admin_title": "Prisijungimas prie MZS administravimo",
+    "admin_intro": "Prisijunkite naudodami savo MZS administratoriaus paskyrą.",
     "email": "El. paštas",
     "password": "Slaptažodis",
     "forgot": "Pamiršai slaptažodį?",

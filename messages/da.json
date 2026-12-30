@@ -199,6 +199,8 @@
     "private_access": "Privat adgang",
     "title": "Login for kunder og partnere",
     "intro": "Få adgang til dit private MZS-miljø.",
+    "admin_title": "Log ind på MZS-administration",
+    "admin_intro": "Log ind med din MZS-administratorkonto.",
     "email": "E-mail",
     "password": "Adgangskode",
     "forgot": "Har du glemt din adgangskode?",

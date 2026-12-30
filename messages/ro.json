@@ -199,6 +199,8 @@
     "private_access": "Acces privat",
     "title": "Autentificare clienți și parteneri",
     "intro": "Accesează spațiul tău privat MZS.",
+    "admin_title": "Autentificare în administrarea MZS",
+    "admin_intro": "Autentifică-te cu contul tău de administrator MZS.",
     "email": "E-mail",
     "password": "Parolă",
     "forgot": "Ai uitat parola?",

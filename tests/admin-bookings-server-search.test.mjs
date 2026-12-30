@@ -46,17 +46,18 @@ test("owner stays are not duplicated and historical corrected billing data wins"
 });
 
 
-test("the Booking overview omits only the Status column and keeps status filtering",()=>{
+test("the Booking overview displays reservation status next to the reference and keeps payment status separate",()=>{
  const source=read("app/admin/bookings/page.tsx");
- const header=source.match(/\["Reservation","Guest \/ contact"[\s\S]*?"Payment status"\]/)?.[0];
+ const header=source.match(/\["Guest \/ contact"[\s\S]*?"Payment status"\]/)?.[0];
  assert.ok(header,"booking table headers remain defined");
  const columns=JSON.parse(header);
- assert.equal(columns.length,11);
+ assert.equal(columns.length,10);
  assert.ok(!columns.includes("Status"));
  assert.ok(columns.includes("Payment status"));
  assert.match(source,/colSpan=\{11\}/);
- assert.match(source,/minWidth:1020/);
+ assert.match(source,/\["Reservation",\.\.\.detailColumns\]/);
+ assert.match(source,/className=\{s\.reservationState\}/);
+ assert.match(source,/\{adminT\(row\.status\.replaceAll\("_"," "\)\)\}/);
  assert.match(source,/name="status"/);
  assert.match(source,/p_status:status/);
- assert.doesNotMatch(source,/\{adminT\(r\.status\.replaceAll\("_"," "\)\)\}<\/td>/);
 });

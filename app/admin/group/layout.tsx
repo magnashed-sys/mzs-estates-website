@@ -13,7 +13,7 @@ export default async function GroupLayout({ children }: { children: React.ReactN
   }
   const supabase = await createClient();
   const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) return <main className="mzsGroup"><h1>{adminT("Private access required")}</h1><Link href="/login">{adminT("Sign in")}</Link></main>;
+  if (authError || !user) return <main className="mzsGroup"><h1>{adminT("Private access required")}</h1><Link href="/login?role=admin">{adminT("Sign in")}</Link></main>;
   const { data: profile, error } = await supabase.from("profiles")
     .select("role,is_active").eq("id", user.id).single();
   if (error || profile?.is_active !== true) {
